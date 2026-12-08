@@ -1,0 +1,25 @@
+{
+  "title": "Risk-Sensitive Evidence Acquisition with Anytime-Valid Assurance Decisions: Reproducibility Code, Benchmark Data, and Vector Figures (v1.0.0)",
+  "description": "Anytime-valid sequential evidence acquisition, supermartingale bounds, paired five-seed simulation logs, and V2 vector figure studio.",
+  "upload_type": "software",
+  "access_right": "open",
+  "license": "MIT",
+  "version": "1.0.0",
+  "keywords": [
+    "anytime-valid",
+    "e-process",
+    "security-assurance",
+    "selective-audit",
+    "reproducibility"
+  ],
+  "creators": [
+    {
+      "name": "Nguyen, Minh Tuan",
+      "affiliation": "Posts and Telecommunications Institute of Technology (PTIT)"
+    },
+    {
+      "name": "Bui, Phi Hung",
+      "affiliation": "Posts and Telecommunications Institute of Technology (PTIT)"
+    }
+  ]
+}

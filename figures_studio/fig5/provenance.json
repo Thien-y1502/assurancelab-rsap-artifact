@@ -1,0 +1,28 @@
+{
+  "stem": "fig5",
+  "preset": "ieee_journal",
+  "style_version": "V2_LaTeX_Serif_Ortho",
+  "generated_utc": "2026-12-08T18:18:13.096296+00:00",
+  "dpi_png": 600,
+  "outputs": {
+    "pdf": {
+      "file": "fig5.pdf",
+      "sha256": "3719d8d6b1554d241f63698631928f33f5533ae8d9f8a3e70e446413aedeac1c"
+    },
+    "svg": {
+      "file": "fig5.svg",
+      "sha256": "63ce232438d9c27460b3f2ea7acf4b494cd49585a7c2637ccb1325ae5a74f8ad"
+    },
+    "png": {
+      "file": "fig5.png",
+      "sha256": "db566fdd8ee5f535a5292832853a051e63330e94915dd3b62895abbc1a705fc4"
+    }
+  },
+  "source_csvs": [
+    {
+      "path": "plot_data.csv",
+      "sha256": "6cbb88670183d27e32ae98947bbf7030026d07b07d63aeacef0a610328b342b9"
+    }
+  ],
+  "notes": "V2 IEEE STIX figure for nine-cell sensitivity and unsafe false-favorable Wilson limits."
+}

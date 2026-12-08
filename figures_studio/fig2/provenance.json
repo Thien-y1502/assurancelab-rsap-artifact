@@ -1,0 +1,28 @@
+{
+  "stem": "fig2",
+  "preset": "ieee_journal",
+  "style_version": "V2_LaTeX_Serif_Ortho",
+  "generated_utc": "2026-12-08T18:18:08.674488+00:00",
+  "dpi_png": 600,
+  "outputs": {
+    "pdf": {
+      "file": "fig2.pdf",
+      "sha256": "163c31a73e7f189d607a2faeae5ec7b7f96332c917f983b27e05f605c6c1a2b5"
+    },
+    "svg": {
+      "file": "fig2.svg",
+      "sha256": "7bbcabce1af7cbe84b619870ae76d98203023dab7e511f01e35cb58b1b6c2329"
+    },
+    "png": {
+      "file": "fig2.png",
+      "sha256": "d590fe19fbeaaec0a0932b2f44e593f554c85aba43aa5f2110d7d8b6e0452cb8"
+    }
+  },
+  "source_csvs": [
+    {
+      "path": "plot_data.csv",
+      "sha256": "ed9d0ef7bc5a85fa3c5e8b2cadb89644c82afb8503e154d23556fbe72dee620f"
+    }
+  ],
+  "notes": "V2 IEEE STIX figure for RSAP action envelopes, cost, and false-acceptance rate."
+}

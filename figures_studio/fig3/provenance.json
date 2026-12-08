@@ -1,0 +1,28 @@
+{
+  "stem": "fig3",
+  "preset": "ieee_journal",
+  "style_version": "V2_LaTeX_Serif_Ortho",
+  "generated_utc": "2026-12-08T18:18:10.794736+00:00",
+  "dpi_png": 600,
+  "outputs": {
+    "pdf": {
+      "file": "fig3.pdf",
+      "sha256": "5da1f9a3edb2f24bf6e89eee149d10f3a3cd0a86cd364d57c73cfeb42208ef83"
+    },
+    "svg": {
+      "file": "fig3.svg",
+      "sha256": "d4cc1c8d229505d894e4d78b2209448c88a38d5dd5c2fc3c07b56a2a86b5f200"
+    },
+    "png": {
+      "file": "fig3.png",
+      "sha256": "730c052b2c2a9008706724f0a6d81b367cdc15fe7c52b41c3423fed34f494bdd"
+    }
+  },
+  "source_csvs": [
+    {
+      "path": "plot_data.csv",
+      "sha256": "9920af14cde852e4bce8c115b8470163b7797a5834e32054f938e50cb1dee4c3"
+    }
+  ],
+  "notes": "V2 IEEE STIX figure for unsafe terminal outcomes and latent-state cost CDFs."
+}

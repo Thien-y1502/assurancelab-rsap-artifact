@@ -1,0 +1,28 @@
+{
+  "stem": "fig6",
+  "preset": "ieee_journal",
+  "style_version": "V2_LaTeX_Serif_Ortho",
+  "generated_utc": "2026-12-08T18:17:02.413569+00:00",
+  "dpi_png": 600,
+  "outputs": {
+    "pdf": {
+      "file": "fig6.pdf",
+      "sha256": "578b63ac632f07af31b0bea78342a99ddab18376261f14294a3f4d6f875e9ff0"
+    },
+    "svg": {
+      "file": "fig6.svg",
+      "sha256": "0614e9a453d054d093c044335f9ad34fd15fecc22d646da153263838375df303"
+    },
+    "png": {
+      "file": "fig6.png",
+      "sha256": "f5d0651a7b1e61cb436dc80da69985b82b6ca6b9298d312a2d1e65bda6d4dabd"
+    }
+  },
+  "source_csvs": [
+    {
+      "path": "plot_data.csv",
+      "sha256": "0abcb34368581d3638ccc2590d9098e86223bafc75506baccb1a589b26af39a8"
+    }
+  ],
+  "notes": "V2 IEEE STIX figure for seed 701 episode 0 wealth trajectories."
+}
