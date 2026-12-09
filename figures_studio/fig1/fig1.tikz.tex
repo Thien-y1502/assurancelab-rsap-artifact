@@ -1,7 +1,9 @@
 \documentclass[border=4pt]{standalone}
-\usepackage{tikz}
-\usepackage{amsmath,amssymb}
+\usepackage[T1]{fontenc}
 \usepackage{mathptmx}
+\usepackage{amsmath,amssymb}
+\usepackage{xcolor}
+\usepackage{tikz}
 \usetikzlibrary{arrows.meta,positioning,fit,backgrounds,calc}
 
 \definecolor{oiBlue}{HTML}{0072B2}
@@ -25,63 +27,64 @@
         align=center, inner sep=7pt
     },
     zone/.style={
-        draw=#1, thick, dashed, rounded corners=4pt, inner xsep=10pt, inner ysep=15pt
+        draw=#1, thick, dashed, rounded corners=4pt, inner xsep=10pt, inner ysep=10pt
     },
     flow/.style={->, thick, line width=1.15pt},
-    lbl/.style={font=\rmfamily\fontsize{9.5}{11}\selectfont, fill=white, inner sep=2pt}
+    lbl/.style={font=\rmfamily\fontsize{9.5}{11}\selectfont, inner sep=2pt}
 ]
 
 % Upper Layer: Predictable Acquisition Loop
-\node[box=oiBlue, fill=fillBlue, minimum width=4.3cm, minimum height=1.75cm] (hist) at (0, 3.3) {
+\node[box=oiBlue, fill=fillBlue, minimum width=4.3cm, minimum height=1.80cm] (hist) at (0, 4.45) {
     {\color{oiBlue}\textbf{Observed History $\mathcal{F}_{t-1}$}}\\[3pt]
     Counts $N_{a,t}$, losses $L_{a,t}$,\\
     cumulative spend $C_{t-1}$
 };
 
-\node[box=oiBlue, fill=fillBlue, minimum width=4.7cm, minimum height=1.75cm] (pol) at (5.9, 3.3) {
+\node[box=oiBlue, fill=fillBlue, minimum width=4.7cm, minimum height=1.80cm] (pol) at (5.9, 4.45) {
     {\color{oiBlue}\textbf{Predictable Policy $\pi$}}\\[3pt]
     Score $s_{a,t} = (\tau_U - q_{a,t})/c_a$,\\
     select $A_t$, check $C_{t-1}+c_{A_t}\le B$
 };
 
-\node[box=oiAmber, fill=fillAmber, minimum width=4.2cm, minimum height=1.75cm] (acq) at (11.6, 3.3) {
+\node[box=oiAmber, fill=fillAmber, minimum width=4.3cm, minimum height=1.80cm] (acq) at (11.7, 4.45) {
     {\color{oiVerm}\textbf{Acquire Bounded Loss}}\\[3pt]
     Incur cost $c_{A_t}$,\\
     observe $X_t \in [0, 1]$
 };
 
-% Lower Layer: Anytime-Valid Certificate
-\node[box=oiVerm, fill=fillVerm, minimum width=5.9cm, minimum height=1.85cm] (stat) at (0.6, -0.5) {
+% Lower Layer: Anytime-Valid Certificate (aligned to exact Layer 1 left/right bounds)
+\node[box=oiVerm, fill=fillVerm, minimum width=6.4cm, minimum height=1.85cm, anchor=west] (stat) at (-2.15, -0.6) {
     {\color{oiVerm}\textbf{Evaluate Typed Decision Status}}\\[3pt]
     \textbf{Favorable} / \textbf{Unfavorable} / Conflict / Invalid,\\
     or \textbf{Indeterminate} below $1/\alpha = 20$
 };
 
-\node[box=oiGreen, fill=fillGreen, minimum width=5.4cm, minimum height=1.85cm] (wealth) at (7.8, -0.5) {
+\node[box=oiGreen, fill=fillGreen, minimum width=6.4cm, minimum height=1.85cm, anchor=east] (wealth) at (13.85, -0.6) {
     {\color{oiGreen}\textbf{Update Evidence Wealth}}\\[3pt]
     $W_t^{\mathrm{P}} = W_{t-1}^{\mathrm{P}}[1+\lambda_P(\tau_U - X_t)]$,\\[2pt]
     $W_t^{\mathrm{F}} = W_{t-1}^{\mathrm{F}}[1+\lambda_F(X_t - \tau_S)]$
 };
 
-% Zone Titles & Backgrounds
-\begin{scope}[on background layer]
-    \node[zone=oiBlue, fill=fillSlate!55, fit=(hist)(pol)(acq)] (z1) {};
-    \node[anchor=north west, font=\rmfamily\fontsize{10}{12}\selectfont\bfseries, text=oiBlue] at ([xshift=6pt,yshift=-3pt]z1.north west)
-        {Layer 1: Predictable Action Selection \& Budget Boundary};
+% Zone Titles & Backgrounds (matched symmetric horizontal extents, both titles at north west)
+\node[anchor=west, font=\rmfamily\fontsize{10}{12}\selectfont\bfseries, text=oiBlue] (z1t) at ($(hist.north west) + (0, 0.42cm)$)
+    {Layer 1: Predictable Action Selection \& Budget Boundary};
+\node[anchor=west, font=\rmfamily\fontsize{10}{12}\selectfont\bfseries, text=oiGreen] (z2t) at ($(stat.north west) + (0, 0.42cm)$)
+    {Layer 2: Separated Anytime-Valid Certificate Kernel};
 
-    \node[zone=oiGreen, fill=fillGreen!25, fit=(stat)(wealth)] (z2) {};
-    \node[anchor=south west, font=\rmfamily\fontsize{10}{12}\selectfont\bfseries, text=oiGreen] at ([xshift=6pt,yshift=3pt]z2.south west)
-        {Layer 2: Separated Anytime-Valid Certificate Kernel};
+\begin{scope}[on background layer]
+    \node[zone=oiBlue, fill=fillSlate!55, fit=(z1t)(hist)(pol)(acq)] (z1) {};
+    \node[zone=oiGreen, fill=fillGreen!25, fit=(z2t)(stat)(wealth)] (z2) {};
 \end{scope}
 
 % Strict Orthogonal Arrows
 \draw[flow, oiBlue] (hist.east) -- (pol.west);
 \draw[flow, oiBlue] (pol.east) -- (acq.west);
-\draw[flow, oiGreen] (acq.south) |- (wealth.east);
+\draw[flow, oiGreen] (acq.south) -- (acq.south |- wealth.north);
 \draw[flow, oiGreen] (wealth.west) -- (stat.east);
 
-\draw[flow, dashed, oiVerm] (stat.north) |- ++(0, 0.55) -| (hist.south);
-\node[lbl, text=oiVerm] at (3.6, 1.38) {Continue if Indeterminate \& next action affordable};
+% Pure vertical feedback arrow directly into hist.south with label cleanly in center gap
+\draw[flow, dashed, oiVerm] (hist.south |- z2.north) -- node[lbl, text=oiVerm, right=6pt, align=left] {Continue if Indeterminate\\\& next action affordable} (hist.south);
+\draw[dashed, oiVerm, line width=1.15pt] (hist.south |- stat.north) -- (hist.south |- z2.north);
 
 \end{tikzpicture}
 \end{document}

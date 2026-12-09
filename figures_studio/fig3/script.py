@@ -25,7 +25,7 @@ urows = [r for r in rows if r["panel"] == "unsafe_outcomes"]
 cdfs = [r for r in rows if r["panel"] == "cdf"]
 
 fig, axes = plt.subplots(
-    1, 3, figsize=(9.8, 3.15), gridspec_kw={"width_ratios": [1.05, 1.0, 1.0]}, constrained_layout=True
+    1, 3, figsize=(8.2, 3.10), gridspec_kw={"width_ratios": [1.08, 1.0, 1.0]}, constrained_layout=True
 )
 
 # Panel (a): Unsafe terminal outcome breakdown
@@ -35,20 +35,21 @@ unfav = np.array([float(r["x"]) for r in urows])
 indet = np.array([float(r["y"]) for r in urows])
 fav = np.array([float(r["z"]) for r in urows])
 
-ax1.barh(y, unfav, height=0.58, color=OI["blue"], edgecolor="#222222", linewidth=0.5, label="Unfavorable (rejected)")
-ax1.barh(y, indet, left=unfav, height=0.58, color=OI["orange"], edgecolor="#222222", linewidth=0.5, hatch="//", label="Indeterminate")
-ax1.barh(y, fav, left=unfav + indet, height=0.58, color=OI["green"], edgecolor="#222222", linewidth=0.5, label="Erroneous favorable")
+ax1.barh(y, unfav, height=0.58, color="#334155", edgecolor="#222222", linewidth=0.5, label="Unfavorable")
+ax1.barh(y, indet, left=unfav, height=0.58, color=OI["gold"], edgecolor="#222222", linewidth=0.5, hatch="//", label="Indeterminate")
+ax1.barh(y, fav, left=unfav + indet, height=0.58, color=OI["vermilion"], edgecolor="#222222", linewidth=0.5, label="Err. fav.")
 
 for idx, yi in enumerate(y):
     ax1.text(unfav[idx] / 2, yi, f"{unfav[idx]:.2f}%", ha="center", va="center", color="white", fontsize=8.5, fontweight="bold")
 ax1.set_yticks(y)
 ax1.set_yticklabels([r["policy"] for r in urows])
 ax1.set_xlim(0, 102)
-ax1.set_ylim(-0.6, 4.55)
+ax1.set_ylim(-0.55, 3.55)
 ax1.set_xlabel("Unsafe episode share (%)")
-ax1.set_title("(a) Unsafe outcomes (n=5,000)")
+ax1.set_title(r"(a) Unsafe outcomes ($n = 5{,}000$)")
 qk.style_axes(ax1)
 ax1.grid(axis="y", visible=False)
+qk.place_panel_top_legend(ax1, ncol=3, title_above=True, fontsize=8.5, columnspacing=0.45, handlelength=1.15)
 
 # Panel (b) & (c): Safe and Unsafe empirical cost CDFs
 for pidx, (st, title, med_r, med_u) in enumerate([
@@ -64,17 +65,16 @@ for pidx, (st, title, med_r, med_u) in enumerate([
         ax.step([p[0] for p in pts], [p[1] for p in pts], where="post", color=col, linestyle=ls, linewidth=1.7, label=lbl, zorder=4)
     ax.axhline(0.5, color="#64748B", linestyle=":", linewidth=1.0, zorder=1)
     if pidx == 0:
-        ax.text(46, 0.56, f"Medians:\n{med_r:.1f} vs. {med_u:.1f}", fontsize=8.5, color="#334155")
+        ax.text(44, 0.56, f"Medians:\nRSAP {med_r:.1f}\nUnif. {med_u:.1f}", fontsize=8.5, color="#334155")
     else:
-        ax.text(4, 0.62, f"Medians:\n{med_r:.1f} vs. {med_u:.1f}", fontsize=8.5, color="#334155")
+        ax.text(4, 0.62, f"Medians:\nRSAP {med_r:.1f}\nUnif. {med_u:.1f}", fontsize=8.5, color="#334155")
     ax.set_xlim(0, 82)
     ax.set_ylim(-0.02, 1.05)
     ax.set_xlabel("Cumulative episode cost (units)")
     ax.set_ylabel("Empirical CDF" if pidx == 0 else "")
     ax.set_title(title)
     qk.style_axes(ax)
-
-qk.place_top_legend(fig, ncol=5, y=1.01, fontsize=8.5)
+    qk.place_panel_top_legend(ax, ncol=2, title_above=True, fontsize=8.5)
 
 qk.export_figure(
     fig, OUT, "fig3", overleaf_pdf=OVERLEAF_PDF,

@@ -25,7 +25,7 @@ env = [r for r in rows if r["panel"] == "envelope"]
 trd = [r for r in rows if r["panel"] == "tradeoff"]
 
 fig, axes = plt.subplots(
-    1, 3, figsize=(9.8, 3.25), gridspec_kw={"width_ratios": [1.0, 1.12, 1.12]}, constrained_layout=True
+    1, 3, figsize=(8.2, 3.25), gridspec_kw={"width_ratios": [1.0, 1.05, 1.05]}, constrained_layout=True
 )
 
 # Panel (a): Action Bernoulli loss probability envelopes
@@ -35,29 +35,30 @@ safe_m = [float(r["v2"]) for r in env]
 unsafe_m = [float(r["v3"]) for r in env]
 shift = float(env[0]["v4"])
 
-ax1.errorbar(xs, unsafe_m, yerr=shift, fmt="s", markersize=5.8, color=OI["orange"], ecolor=OI["orange"], elinewidth=2.0, capsize=3.5, label=r"Unsafe ($\pm 0.02$)", zorder=4)
-ax1.errorbar(xs, safe_m, yerr=shift, fmt="o", markersize=5.8, color=OI["blue"], ecolor=OI["blue"], elinewidth=2.0, capsize=3.5, label=r"Safe ($\pm 0.02$)", zorder=4)
-ax1.axhline(0.55, color=OI["orange"], linestyle=":", linewidth=1.3, label=r"Unsafe null $\tau_U=0.55$")
-ax1.axhline(0.25, color=OI["blue"], linestyle="--", linewidth=1.3, label=r"Safe null $\tau_S=0.25$")
+ax1.errorbar(xs, unsafe_m, yerr=shift, fmt="s", markersize=5.6, color=OI["orange"], ecolor=OI["orange"], elinewidth=2.0, capsize=3.5, label=r"Unsafe ($\pm 0.02$)", zorder=4)
+ax1.errorbar(xs, safe_m, yerr=shift, fmt="o", markersize=5.6, color=OI["blue"], ecolor=OI["blue"], elinewidth=2.0, capsize=3.5, label=r"Safe ($\pm 0.02$)", zorder=4)
+ax1.axhline(0.55, color=OI["orange"], linestyle=":", linewidth=1.3, label=r"Unsafe $\tau_U=0.55$")
+ax1.axhline(0.25, color=OI["blue"], linestyle="--", linewidth=1.3, label=r"Safe $\tau_S=0.25$")
 ax1.set_xticks(xs)
-ax1.set_xticklabels([f"${r['key'][0]}_{r['key'][1:]}$\n(c={float(r['v1']):g})" for r in env])
+ax1.set_xticklabels([f"${r['key'][0]}_{r['key'][1:]}$\n($c={float(r['v1']):g}$)" for r in env], fontsize=8.5)
 ax1.set_ylim(0.0, 0.80)
 ax1.set_ylabel("Bernoulli loss probability")
 ax1.set_title("(a) Action loss envelopes")
 qk.style_axes(ax1)
+qk.place_panel_top_legend(ax1, ncol=2, title_above=True, fontsize=8.5, columnspacing=0.6, handlelength=1.4)
 
 # Panel (b): Balanced-mixture median episode expenditure
 ax2 = axes[1]
 mx = np.arange(len(trd))
 meds = [float(r["v1"]) for r in trd]
-colors = [OI["blue"], OI["sky"], OI["green"], OI["gold"], OI["orange"], OI["purple"]]
+colors = [OI["green"], OI["sky"], "#64748B", OI["gold"], OI["vermilion"], OI["purple"]]
 bars2 = ax2.bar(mx, meds, width=0.62, color=colors, edgecolor="#222222", linewidth=0.5, zorder=3)
 for b in bars2:
     h = b.get_height()
-    ax2.text(b.get_x() + b.get_width() / 2, h + 1.0, f"{h:.0f}", ha="center", va="bottom", fontsize=9.0, fontweight="bold")
-short_names = ["RSAP", "Risk-score (e)", "Uniform (e)", "Cyclic (e)", "Risk-score (n)", "Greedy cost"]
+    ax2.text(b.get_x() + b.get_width() / 2, h + 1.0, f"{h:.0f}", ha="center", va="bottom", fontsize=8.8, fontweight="bold")
+short_names = ["RSAP", "Risk (e-proc.)", "Unif. (e-proc.)", "Cyclic (e-proc.)", "Risk (naive)", "Greedy cost"]
 ax2.set_xticks(mx)
-ax2.set_xticklabels(short_names, rotation=32, ha="right", fontsize=8.5)
+ax2.set_xticklabels(short_names, rotation=34, ha="right", fontsize=8.5)
 ax2.set_ylim(0, 48)
 ax2.set_ylabel("Median expenditure (units)")
 ax2.set_title("(b) Balanced episode cost")
@@ -79,7 +80,7 @@ ax3.set_ylabel("Unsafe erroneous favorable (%)")
 ax3.set_title("(c) Unsafe acceptance risk")
 qk.style_axes(ax3)
 ax3.grid(axis="x", visible=False)
-qk.place_top_legend(fig, ncol=5, y=1.01, fontsize=8.5)
+qk.place_panel_top_legend(ax3, ncol=1, title_above=True, fontsize=8.5)
 
 qk.export_figure(
     fig, OUT, "fig2", overleaf_pdf=OVERLEAF_PDF,

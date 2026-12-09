@@ -24,8 +24,8 @@ rows = list(csv.DictReader((OUT / "plot_data.csv").open(encoding="utf-8")))
 fig, axes = plt.subplots(1, 2, figsize=(7.16, 3.15), sharey=True, constrained_layout=True)
 
 for idx, (st, title) in enumerate([
-    ("safe", "(a) Safe, seed 701, episode 0"),
-    ("unsafe", "(b) Unsafe, seed 701, episode 0"),
+    ("safe", "(a) Representative safe episode"),
+    ("unsafe", "(b) Representative unsafe episode"),
 ]):
     ax = axes[idx]
     for pol, pname, col_fav, col_unfav, mk in [

@@ -47,20 +47,26 @@ ax1.set_title("(a) Safe favorable completion (%)")
 cbar = fig.colorbar(im, ax=ax1, fraction=0.055, pad=0.04)
 cbar.set_label("Safe favorable (%)", fontsize=9.0)
 
+from matplotlib.lines import Line2D
+
 # Panel (b): Unsafe false-favorable empirical rate vs 95% Wilson upper limit & 5% bound
-ax2.bar([0, 1, 2], [0.0, 0.0, 0.0], color=OI["blue"], width=0.5, label="Observed (0 / 1,000 each)")
-ax2.errorbar([0, 1, 2], [0.0, 0.0, 0.0], yerr=[[0, 0, 0], [0.3827, 0.3827, 0.3827]], fmt="o", color=OI["blue"], ecolor=OI["blue"], elinewidth=1.6, capsize=4.0, label="95% Wilson upper (0.383%)", zorder=4)
-ax2.axhline(5.0, color=OI["orange"], linestyle="--", linewidth=1.3, label=r"Nominal bound $\alpha_P = 5.0\%$")
-ax2.text(1.0, 0.75, "0 / 1,000 unsafe favorable\nin all 9 grid cells", ha="center", va="bottom", fontsize=8.5, color=OI["blue"])
+ax2.errorbar([0, 1, 2], [0.0, 0.0, 0.0], yerr=[[0, 0, 0], [0.3827, 0.3827, 0.3827]], fmt="o", markersize=6.0, color=OI["blue"], ecolor=OI["blue"], elinewidth=1.8, capsize=5.0, capthick=1.5, label="Observed 0/1,000 (95% Wilson cap: 0.383%)", zorder=4)
+ax2.axhline(0.3827, color=OI["blue"], linestyle=":", linewidth=1.1, alpha=0.7, zorder=2)
+ax2.axhline(5.0, color=OI["orange"], linestyle="--", linewidth=1.4, label=r"Nominal bound $\alpha_P = 5.0\%$", zorder=3)
+for xi in (0, 1, 2):
+    ax2.text(xi, 0.52, "0/1,000\n[0, 0.383%]", ha="center", va="bottom", fontsize=8.5, color=OI["blue"])
+ax2.text(1.0, 2.75, "All 9 grid cells lie 13\u00d7 below\nthe 5.0% nominal bound", ha="center", va="center", fontsize=8.6, color="#334155",
+         bbox=dict(boxstyle="round,pad=0.25", facecolor="white", edgecolor="#CBD5E1", lw=0.8))
 ax2.set_xticks([0, 1, 2])
 ax2.set_xticklabels([r"$B=40$", r"$B=80$", r"$B=120$"])
-ax2.set_ylim(-0.2, 5.8)
+ax2.set_xlim(-0.55, 2.55)
+ax2.set_ylim(-0.25, 5.7)
 ax2.set_xlabel("Episode budget stratum (3 shifts each)")
 ax2.set_ylabel("Unsafe erroneous favorable (%)")
 ax2.set_title("(b) Unsafe false-favorable bound")
 qk.style_axes(ax2)
 ax2.grid(axis="x", visible=False)
-qk.place_top_legend(fig, ncol=3, y=1.01, fontsize=8.5)
+qk.place_panel_top_legend(ax2, ncol=1, title_above=True, fontsize=8.5)
 
 qk.export_figure(
     fig, OUT, "fig5", overleaf_pdf=OVERLEAF_PDF,

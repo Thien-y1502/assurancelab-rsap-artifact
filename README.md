@@ -1,8 +1,8 @@
-# Risk-Sensitive Evidence Acquisition with Anytime-Valid Assurance Decisions
+# Risk-Sensitive Evidence Acquisition with Anytime-Valid Assurance Decisions: Conditional Guarantees and a Controlled Simulation Study
 
 **Public Reproducibility Code, Benchmark Data, and Publication Figure Artifact (`v1.0.0`)**
 
-Reproducible IEEE manuscript artifact and Stage 5B verified figures for assurancelab-rsap-artifact.
+Reproducible artifact for anytime-valid risk-sensitive security evidence acquisition and ablation analysis.
 
 ## Repository Structure
 
