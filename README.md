@@ -2,7 +2,7 @@
 
 **Public Reproducibility Code, Benchmark Data, and Publication Figure Artifact (`v1.0.0`)**
 
-Anytime-valid sequential evidence acquisition, supermartingale bounds, component ablations, and five-seed simulation logs
+Reproducible IEEE manuscript artifact and Stage 5B verified figures for assurancelab-rsap-artifact.
 
 ## Repository Structure
 

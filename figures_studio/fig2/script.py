@@ -45,7 +45,6 @@ ax1.set_ylim(0.0, 0.80)
 ax1.set_ylabel("Bernoulli loss probability")
 ax1.set_title("(a) Action loss envelopes")
 qk.style_axes(ax1)
-ax1.legend(loc="center right", frameon=True, facecolor="white", edgecolor="#CBD5E1", fontsize=8.5)
 
 # Panel (b): Balanced-mixture median episode expenditure
 ax2 = axes[1]
@@ -80,7 +79,7 @@ ax3.set_ylabel("Unsafe erroneous favorable (%)")
 ax3.set_title("(c) Unsafe acceptance risk")
 qk.style_axes(ax3)
 ax3.grid(axis="x", visible=False)
-ax3.legend(loc="upper left", frameon=True, facecolor="white", edgecolor="#CBD5E1", fontsize=8.5)
+qk.place_top_legend(fig, ncol=5, y=1.01, fontsize=8.5)
 
 qk.export_figure(
     fig, OUT, "fig2", overleaf_pdf=OVERLEAF_PDF,

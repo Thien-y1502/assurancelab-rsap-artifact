@@ -44,12 +44,11 @@ for idx, yi in enumerate(y):
 ax1.set_yticks(y)
 ax1.set_yticklabels([r["policy"] for r in urows])
 ax1.set_xlim(0, 102)
-ax1.set_ylim(-0.6, 4.95)
+ax1.set_ylim(-0.6, 4.55)
 ax1.set_xlabel("Unsafe episode share (%)")
 ax1.set_title("(a) Unsafe outcomes (n=5,000)")
 qk.style_axes(ax1)
 ax1.grid(axis="y", visible=False)
-ax1.legend(loc="upper center", ncol=2, frameon=True, facecolor="white", edgecolor="#CBD5E1", fontsize=8.5)
 
 # Panel (b) & (c): Safe and Unsafe empirical cost CDFs
 for pidx, (st, title, med_r, med_u) in enumerate([
@@ -74,7 +73,8 @@ for pidx, (st, title, med_r, med_u) in enumerate([
     ax.set_ylabel("Empirical CDF" if pidx == 0 else "")
     ax.set_title(title)
     qk.style_axes(ax)
-    ax.legend(loc="lower right", frameon=True, facecolor="white", edgecolor="#CBD5E1", fontsize=8.5)
+
+qk.place_top_legend(fig, ncol=5, y=1.01, fontsize=8.5)
 
 qk.export_figure(
     fig, OUT, "fig3", overleaf_pdf=OVERLEAF_PDF,

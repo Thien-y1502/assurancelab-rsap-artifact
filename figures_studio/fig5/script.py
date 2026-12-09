@@ -60,7 +60,7 @@ ax2.set_ylabel("Unsafe erroneous favorable (%)")
 ax2.set_title("(b) Unsafe false-favorable bound")
 qk.style_axes(ax2)
 ax2.grid(axis="x", visible=False)
-ax2.legend(loc="center right", frameon=True, facecolor="white", edgecolor="#CBD5E1", fontsize=8.5)
+qk.place_top_legend(fig, ncol=3, y=1.01, fontsize=8.5)
 
 qk.export_figure(
     fig, OUT, "fig5", overleaf_pdf=OVERLEAF_PDF,

@@ -1,16 +1,13 @@
 {
   "title": "Risk-Sensitive Evidence Acquisition with Anytime-Valid Assurance Decisions: Reproducibility Code, Benchmark Data, and Vector Figures (v1.0.0)",
-  "description": "Anytime-valid sequential evidence acquisition, supermartingale bounds, component ablations, and five-seed simulation logs",
+  "description": "Reproducible IEEE manuscript artifact and Stage 5B verified figures for assurancelab-rsap-artifact.",
   "upload_type": "software",
   "access_right": "open",
   "license": "MIT",
   "version": "1.0.0",
   "keywords": [
-    "anytime-valid",
-    "e-process",
-    "security-assurance",
-    "selective-audit",
-    "reproducibility"
+    "reproducibility",
+    "scientific-computing"
   ],
   "creators": [
     {

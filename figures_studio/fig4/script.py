@@ -44,7 +44,6 @@ ax1.set_xlabel("Simulation seed block (2,000 ep./seed)")
 ax1.set_ylabel("Per-seed median cost (units)")
 ax1.set_title("(a) Per-seed cost stability")
 qk.style_axes(ax1)
-ax1.legend(loc="lower right", frameon=True, facecolor="white", edgecolor="#CBD5E1", fontsize=8.5)
 
 # Panel (b): Recorded RSAP action allocation by latent state (in thousands)
 ax = np.arange(len(alloc))
@@ -62,7 +61,7 @@ ax2.set_ylabel("Accepted observations (thousands)")
 ax2.set_title("(b) RSAP action allocation")
 qk.style_axes(ax2)
 ax2.grid(axis="x", visible=False)
-ax2.legend(loc="upper right", frameon=True, facecolor="white", edgecolor="#CBD5E1", fontsize=8.5)
+qk.place_top_legend(fig, ncol=4, y=1.01, fontsize=8.5)
 
 qk.export_figure(
     fig, OUT, "fig4", overleaf_pdf=OVERLEAF_PDF,

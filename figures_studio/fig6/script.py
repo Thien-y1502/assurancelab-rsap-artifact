@@ -50,8 +50,8 @@ for idx, (st, title) in enumerate([
     qk.style_axes(ax)
 
 handles, labels = axes[0].get_legend_handles_labels()
-fig.legend(
-    handles, labels, loc="outside upper center", ncol=3, frameon=False,
+qk.place_top_legend(
+    fig, handles=handles, labels=labels, ncol=3, y=1.01, frameon=False,
     columnspacing=1.0, handletextpad=0.4, fontsize=8.5,
 )
 
