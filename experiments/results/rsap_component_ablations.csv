@@ -1,0 +1,7 @@
+policy,budget,delta,median_cost_mean_seeds,median_cost_tci95_half,safe_median_cost,unsafe_median_cost,unsafe_false_fav_pct,unsafe_ff_tci95_half,safe_fav_cov_pct,unsafe_unfav_comp_pct
+RSAP,80.0,0.0,26.95,0.8889,15.4,42.3,0.04,0.068,99.98,96.72
+ablation_no_smoothing,80.0,0.0,29.5,0.0,17.0,43.1,0.0,0.0,99.9,96.4
+ablation_no_optimism,80.0,0.0,27.15,0.6801,15.4,42.3,0.04,0.068,99.98,96.6
+ablation_no_cost_norm,80.0,0.0,24.35,0.4165,16.4,37.9,0.04,0.068,99.94,96.48
+uniform_eprocess,80.0,0.0,37.0,0.0,34.5,39.0,0.0,0.0,99.98,98.26
+random_eprocess,80.0,0.0,40.5,0.0,34.5,41.5,0.0,0.0,99.98,98.2

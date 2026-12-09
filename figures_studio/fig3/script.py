@@ -28,7 +28,7 @@ fig, axes = plt.subplots(
     1, 3, figsize=(9.8, 3.15), gridspec_kw={"width_ratios": [1.05, 1.0, 1.0]}, constrained_layout=True
 )
 
-# Panel (a): Unsafe terminal outcome breakdown (ZERO PASS/FAIL/UNKNOWN!)
+# Panel (a): Unsafe terminal outcome breakdown
 ax1 = axes[0]
 y = np.arange(len(urows))[::-1]
 unfav = np.array([float(r["x"]) for r in urows])

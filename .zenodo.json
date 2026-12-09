@@ -1,6 +1,6 @@
 {
   "title": "Risk-Sensitive Evidence Acquisition with Anytime-Valid Assurance Decisions: Reproducibility Code, Benchmark Data, and Vector Figures (v1.0.0)",
-  "description": "Anytime-valid sequential evidence acquisition, supermartingale bounds, paired five-seed simulation logs, and V2 vector figure studio.",
+  "description": "Anytime-valid sequential evidence acquisition, supermartingale bounds, component ablations, and five-seed simulation logs",
   "upload_type": "software",
   "access_right": "open",
   "license": "MIT",

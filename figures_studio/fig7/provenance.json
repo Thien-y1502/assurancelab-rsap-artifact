@@ -1,0 +1,32 @@
+{
+  "stem": "fig7",
+  "preset": "ieee_journal",
+  "style_version": "V2_LaTeX_Serif_Ortho",
+  "generated_utc": "2026-12-09T01:58:55.004619+00:00",
+  "dpi_png": 600,
+  "outputs": {
+    "pdf": {
+      "file": "fig7.pdf",
+      "sha256": "7a84bcf8887d88bf6fb6d5fc99229a5cb90461a0955dc31e180a17a647fcc7a3"
+    },
+    "svg": {
+      "file": "fig7.svg",
+      "sha256": "e846e6295268eabcce6a4cf8de31d9718e3439c3a387ba8eb22d1e5305dfe52e"
+    },
+    "png": {
+      "file": "fig7.png",
+      "sha256": "aac5909bc3af03303c2a7404a28a1ea99ff30da9fdab6813e7c3ad74950f23d8"
+    }
+  },
+  "source_csvs": [
+    {
+      "path": "rsap_component_ablations.csv",
+      "sha256": "0989871a51357bef558792d71cee9e43ffa41f86b6f3b3e495858fc38370a100"
+    },
+    {
+      "path": "rsap_null_boundary_sweep.csv",
+      "sha256": "e2a2b34bd3df349214f9ef49cade5b687d1e6ea70d8cbbb6cd032e69de0187f0"
+    }
+  ],
+  "notes": "RSAP component ablations and wider null-violation boundary stress sweep across 5 seeds."
+}
