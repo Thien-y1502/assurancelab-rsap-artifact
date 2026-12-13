@@ -1,0 +1,15 @@
+pool,host,true_adverse_rate,lag1_autocorr,probe_alert_rates,safe_windows,unsafe_windows,unsafe_null_valid_windows,indiff_windows,bi_rsap_ons_median_cost,uniform_fixed_median_cost,bi_rsap_ons_unsafe_fp,bi_rsap_ons_unsafe_fail,bi_rsap_ons_safe_pass
+Loghub_Unscreened_4Probes,OpenSSH_2k,0.6175,-0.3404,"[0.3185, 0.4415, 0.7, 0.7]",0,17,0,3,62.0,1347.199,17,0,0
+Loghub_Unscreened_4Probes,Linux_2k,0.27,0.6332,"[0.0, 0.0255, 0.27, 0.27]",13,3,0,4,6.0,710.524,3,0,13
+Loghub_Unscreened_4Probes,Apache_2k,0.2975,0.0077,"[0.2975, 0.2975, 0.2975, 0.2975]",4,0,0,16,22.0,1348.199,0,0,4
+Loghub_Unscreened_4Probes,BGL_2k,0.0715,0.6611,"[0.0205, 0.297, 0.1865, 0.1865]",19,1,0,0,6.0,650.221,1,0,18
+Loghub_Unscreened_4Probes,Windows_2k,0.125,-0.1338,"[0.125, 0.377, 0.265, 0.265]",13,0,0,7,6.0,614.296,0,0,13
+Loghub_Unscreened_4Probes,HDFS_2k,0.04,0.4922,"[0.0, 0.152, 0.04, 0.04]",20,0,0,0,6.0,578.371,0,0,20
+Loghub_Unscreened_4Probes,Proxifier_2k,0.522,0.169,"[0.0, 0.0485, 0.522, 0.522]",0,5,0,15,6.0,1191.667,5,0,0
+Loghub_Qualified_SIEM_4Probes,OpenSSH_2k,0.6175,-0.3404,"[0.788, 0.721, 0.7, 0.7]",0,17,17,3,9.0,474.7,0,17,0
+Loghub_Qualified_SIEM_4Probes,Linux_2k,0.27,0.6332,"[0.344, 0.369, 0.2705, 0.2705]",13,3,3,4,6.0,356.65,1,2,10
+Loghub_Qualified_SIEM_4Probes,Apache_2k,0.2975,0.0077,"[0.2975, 0.2975, 0.2975, 0.2975]",4,0,0,16,22.0,830.85,0,0,4
+Loghub_Qualified_SIEM_4Probes,BGL_2k,0.0715,0.6611,"[0.1855, 0.315, 0.1875, 0.1875]",19,1,1,0,6.0,383.078,0,1,14
+Loghub_Qualified_SIEM_4Probes,Windows_2k,0.125,-0.1338,"[0.125, 0.265, 0.265, 0.265]",13,0,0,7,6.0,381.724,0,0,13
+Loghub_Qualified_SIEM_4Probes,HDFS_2k,0.04,0.4922,"[0.152, 0.04, 0.04, 0.04]",20,0,0,0,6.0,356.65,0,0,18
+Loghub_Qualified_SIEM_4Probes,Proxifier_2k,0.522,0.169,"[0.522, 0.522, 0.522, 0.522]",0,5,5,15,17.854,829.85,0,5,0

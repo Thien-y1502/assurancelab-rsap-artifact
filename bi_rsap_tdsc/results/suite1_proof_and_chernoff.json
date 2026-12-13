@@ -1,0 +1,270 @@
+{
+  "chernoff_bounds": {
+    "expected_cost_lower_bounds": {
+      "asymptotic_chernoff_balanced_mean": 7.5312179693956445,
+      "asymptotic_chernoff_safe": 6.607878463900263,
+      "asymptotic_chernoff_unsafe": 8.454557474891027,
+      "capped_ons_floor_balanced_mean": 7.7830971195323215,
+      "capped_ons_floor_safe": 7.1116367641736185,
+      "capped_ons_floor_unsafe": 8.454557474891025,
+      "fixed_lambda_floor_balanced_mean": 17.100979318585004,
+      "fixed_lambda_floor_safe": 15.508884075959717,
+      "fixed_lambda_floor_unsafe": 18.693074561210288,
+      "nonasymptotic_dp_balanced_mean": 6.662040780781021,
+      "nonasymptotic_dp_safe": 5.84526380458496,
+      "nonasymptotic_dp_unsafe": 7.478817756977083
+    },
+    "optimal_actions": {
+      "capped_ons_safe_action": "a0",
+      "capped_ons_unsafe_action": "a0",
+      "chernoff_safe_action": "a0",
+      "chernoff_unsafe_action": "a0",
+      "fixed_lambda_safe_action": "a0",
+      "fixed_lambda_unsafe_action": "a0"
+    },
+    "parameters": {
+      "alpha_f": 0.05,
+      "alpha_p": 0.05,
+      "c_max": 0.65,
+      "fixed_lambda": 0.5,
+      "lambda_max_fail": 2.6,
+      "lambda_max_pass": 1.4444444444444446,
+      "tau_s": 0.25,
+      "tau_u": 0.55
+    },
+    "per_action": [
+      {
+        "action_id": "a0",
+        "capped_lambda_fail": 2.1333333333333333,
+        "capped_lambda_pass": 1.4444444444444446,
+        "cost": 1.0,
+        "kelly_lambda_fail": 2.1333333333333333,
+        "kelly_lambda_pass": 1.8181818181818186,
+        "kl_safe_to_tau_u": 0.45335765328010846,
+        "kl_unsafe_to_tau_s": 0.3543334210514198,
+        "p_safe": 0.1,
+        "p_unsafe": 0.65,
+        "rate_capped_ons_safe_per_cost": 0.42124371264933397,
+        "rate_capped_ons_unsafe_per_cost": 0.35433342105141985,
+        "rate_fixed_safe_per_cost": 0.19316233578647146,
+        "rate_fixed_unsafe_per_cost": 0.16025893780846456,
+        "rate_kl_safe_per_cost": 0.45335765328010846,
+        "rate_kl_unsafe_per_cost": 0.3543334210514198
+      },
+      {
+        "action_id": "a1",
+        "capped_lambda_fail": 2.186666666666667,
+        "capped_lambda_pass": 1.4444444444444446,
+        "cost": 1.5,
+        "kelly_lambda_fail": 2.186666666666667,
+        "kelly_lambda_pass": 1.8989898989898992,
+        "kl_safe_to_tau_u": 0.5036846688122123,
+        "kl_unsafe_to_tau_s": 0.37173070509157774,
+        "p_safe": 0.08,
+        "p_unsafe": 0.66,
+        "rate_capped_ons_safe_per_cost": 0.30262270972397093,
+        "rate_capped_ons_unsafe_per_cost": 0.2478204700610518,
+        "rate_fixed_safe_per_cost": 0.13541273623417002,
+        "rate_fixed_unsafe_per_cost": 0.10985252603059677,
+        "rate_kl_safe_per_cost": 0.3357897792081415,
+        "rate_kl_unsafe_per_cost": 0.24782047006105182
+      },
+      {
+        "action_id": "a2",
+        "capped_lambda_fail": 2.08,
+        "capped_lambda_pass": 1.4444444444444446,
+        "cost": 2.0,
+        "kelly_lambda_fail": 2.08,
+        "kelly_lambda_pass": 1.6161616161616164,
+        "kl_safe_to_tau_u": 0.3456980040924581,
+        "kl_unsafe_to_tau_s": 0.33737574240566937,
+        "p_safe": 0.15,
+        "p_unsafe": 0.64,
+        "rate_capped_ons_safe_per_cost": 0.16975891640388885,
+        "rate_capped_ons_unsafe_per_cost": 0.16868787120283468,
+        "rate_fixed_safe_per_cost": 0.08413520718725623,
+        "rate_fixed_unsafe_per_cost": 0.077869543285517,
+        "rate_kl_safe_per_cost": 0.17284900204622905,
+        "rate_kl_unsafe_per_cost": 0.16868787120283468
+      },
+      {
+        "action_id": "a3",
+        "capped_lambda_fail": 2.2933333333333334,
+        "capped_lambda_pass": 1.4444444444444446,
+        "cost": 3.0,
+        "kelly_lambda_fail": 2.2933333333333334,
+        "kelly_lambda_pass": 2.0202020202020203,
+        "kl_safe_to_tau_u": 0.5899589180987915,
+        "kl_unsafe_to_tau_s": 0.4078689711736692,
+        "p_safe": 0.05,
+        "p_unsafe": 0.68,
+        "rate_capped_ons_safe_per_cost": 0.16765653083029672,
+        "rate_capped_ons_unsafe_per_cost": 0.13595632372455643,
+        "rate_fixed_safe_per_cost": 0.0726847523994768,
+        "rate_fixed_unsafe_per_cost": 0.05793949717358544,
+        "rate_kl_safe_per_cost": 0.19665297269959717,
+        "rate_kl_unsafe_per_cost": 0.1359563237245564
+      },
+      {
+        "action_id": "a4",
+        "capped_lambda_fail": 2.24,
+        "capped_lambda_pass": 1.4444444444444446,
+        "cost": 4.0,
+        "kelly_lambda_fail": 2.24,
+        "kelly_lambda_pass": 1.7373737373737377,
+        "kl_safe_to_tau_u": 0.4075022214896039,
+        "kl_unsafe_to_tau_s": 0.38957367014720884,
+        "p_safe": 0.12,
+        "p_unsafe": 0.67,
+        "rate_capped_ons_safe_per_cost": 0.09713834017817786,
+        "rate_capped_ons_unsafe_per_cost": 0.09739341753680221,
+        "rate_fixed_safe_per_cost": 0.04580139180542197,
+        "rate_fixed_unsafe_per_cost": 0.042324660070831424,
+        "rate_kl_safe_per_cost": 0.10187555537240098,
+        "rate_kl_unsafe_per_cost": 0.09739341753680221
+      }
+    ],
+    "rates_nats_per_cost": {
+      "R_S_capped_ons": 0.42124371264933397,
+      "R_S_fixed_lambda": 0.19316233578647146,
+      "R_S_star_kl": 0.45335765328010846,
+      "R_U_capped_ons": 0.35433342105141985,
+      "R_U_fixed_lambda": 0.16025893780846456,
+      "R_U_star_kl": 0.3543334210514198,
+      "uniform_avg_rate_fixed_safe": 0.08398362425498758,
+      "uniform_avg_rate_fixed_unsafe": 0.07164295175908485
+    }
+  },
+  "legacy_parity": {
+    "observed": {
+      "Naive-5Step": {
+        "false_pass": 805,
+        "median_all": 5.0,
+        "median_safe": 5.0,
+        "median_unsafe": 6.0,
+        "safe_action_counts": [
+          26149,
+          0,
+          0,
+          0,
+          0
+        ],
+        "safe_pass": 4993,
+        "unsafe_action_counts": [
+          35968,
+          0,
+          0,
+          0,
+          0
+        ],
+        "unsafe_fail": 4195,
+        "unsafe_unknown": 0
+      },
+      "Permuted-Cyclic-Fixed": {
+        "false_pass": 1,
+        "median_all": 40.0,
+        "median_safe": 34.5,
+        "median_unsafe": 42.0,
+        "safe_action_counts": [
+          15156,
+          17934,
+          16451,
+          14542,
+          17567
+        ],
+        "safe_pass": 5000,
+        "unsafe_action_counts": [
+          17845,
+          21411,
+          19179,
+          16906,
+          19963
+        ],
+        "unsafe_fail": 4915,
+        "unsafe_unknown": 84
+      },
+      "RSAP-Legacy-Fixed": {
+        "false_pass": 1,
+        "median_all": 27.0,
+        "median_safe": 15.0,
+        "median_unsafe": 42.0,
+        "safe_action_counts": [
+          71439,
+          8660,
+          1003,
+          104,
+          0
+        ],
+        "safe_pass": 5000,
+        "unsafe_action_counts": [
+          18808,
+          16699,
+          19543,
+          17377,
+          22276
+        ],
+        "unsafe_fail": 4814,
+        "unsafe_unknown": 185
+      },
+      "Uniform-Fixed": {
+        "false_pass": 0,
+        "median_all": 37.0,
+        "median_safe": 34.5,
+        "median_unsafe": 39.0,
+        "safe_action_counts": [
+          17873,
+          17551,
+          16417,
+          15111,
+          14480
+        ],
+        "safe_pass": 4998,
+        "unsafe_action_counts": [
+          21391,
+          19994,
+          19216,
+          17865,
+          16890
+        ],
+        "unsafe_fail": 4911,
+        "unsafe_unknown": 89
+      }
+    },
+    "seeds": [
+      701,
+      809,
+      907,
+      1009,
+      1103
+    ],
+    "verified_bit_for_bit": true
+  },
+  "proof_audit": {
+    "A0_fail": 16.027724106660333,
+    "A0_pass": 10.512909002037004,
+    "c_max": 0.65,
+    "enumerated_sequences": 1024,
+    "fixed_disagreements": 0,
+    "gamma_fail": 0.09598752313325817,
+    "gamma_pass": 0.14634023162984125,
+    "lambda_max_fail": 2.6,
+    "lambda_max_pass": 1.4444444444444446,
+    "max_cond_exp_fail_at_tau_s": 1.0,
+    "max_cond_exp_fail_below_pos_stake": 0.9987088956477193,
+    "max_cond_exp_pass_above_pos_stake": 0.9999155092044033,
+    "max_cond_exp_pass_at_tau_u": 1.0,
+    "max_regret_minus_bound_fail": -1.1964056789307072,
+    "max_regret_minus_bound_pass": -0.7992576113996861,
+    "min_factor_fail": 0.35,
+    "min_factor_pass": 0.35,
+    "ons_disagreements": 0,
+    "ons_positivity_violations": 0,
+    "pass": true,
+    "regret_grid_checks_per_side": 103424,
+    "regret_violations_fail": 0,
+    "regret_violations_pass": 0,
+    "seq_len": 10,
+    "theoretical_min_factor": 0.35,
+    "wealth_rows_checked_per_mode": 10240
+  }
+}

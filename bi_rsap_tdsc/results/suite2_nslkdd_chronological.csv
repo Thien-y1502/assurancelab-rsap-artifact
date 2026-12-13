@@ -1,0 +1,15 @@
+setting,tau_s,tau_u,policy,median_cost,mean_cost,unsafe_gt_windows,unsafe_gt_fp_cnt,unsafe_gt_fp_pct,unsafe_obs_valid_windows,unsafe_obs_valid_fp_cnt,unsafe_obs_valid_fp_pct,unsafe_obs_valid_fail_pct
+NSL-KDD_Chrono100_Nominal_0.25_0.55,0.25,0.55,Bi-RSAP-ONS,34.928,44.8734,146,34,23.2877,0,0,0.0,0.0
+NSL-KDD_Chrono100_Nominal_0.25_0.55,0.25,0.55,Bi-RSAP-Fixed,38.928,39.4871,146,41,28.0822,0,0,0.0,0.0
+NSL-KDD_Chrono100_Nominal_0.25_0.55,0.25,0.55,RSAP-Legacy-Fixed,53.252,72.5381,146,40,27.3973,0,0,0.0,0.0
+NSL-KDD_Chrono100_Nominal_0.25_0.55,0.25,0.55,Uniform-ONS,86.506,91.8328,146,2,1.3699,0,0,0.0,0.0
+NSL-KDD_Chrono100_Nominal_0.25_0.55,0.25,0.55,Uniform-Fixed,110.572,113.2594,146,1,0.6849,0,0,0.0,0.0
+NSL-KDD_Chrono100_Nominal_0.25_0.55,0.25,0.55,Cost-UCB-ONS,39.41,50.909,146,30,20.5479,0,0,0.0,0.0
+NSL-KDD_Chrono100_Nominal_0.25_0.55,0.25,0.55,Naive-5Step,6.0,7.4933,146,110,75.3425,0,0,0.0,0.0
+NSL-KDD_Chrono100_CalibratedObs_0.15_0.38,0.15,0.38,Bi-RSAP-ONS,20.94,26.0088,146,1,0.6849,103,0,0.0,100.0
+NSL-KDD_Chrono100_CalibratedObs_0.15_0.38,0.15,0.38,Bi-RSAP-Fixed,31.458,33.7673,146,1,0.6849,103,0,0.0,100.0
+NSL-KDD_Chrono100_CalibratedObs_0.15_0.38,0.15,0.38,RSAP-Legacy-Fixed,120.812,119.6731,146,0,0.0,103,0,0.0,81.5534
+NSL-KDD_Chrono100_CalibratedObs_0.15_0.38,0.15,0.38,Uniform-ONS,39.118,48.0044,146,0,0.0,103,0,0.0,99.0291
+NSL-KDD_Chrono100_CalibratedObs_0.15_0.38,0.15,0.38,Uniform-Fixed,79.98,82.8133,146,0,0.0,103,0,0.0,100.0
+NSL-KDD_Chrono100_CalibratedObs_0.15_0.38,0.15,0.38,Cost-UCB-ONS,19.952,25.3489,146,1,0.6849,103,0,0.0,100.0
+NSL-KDD_Chrono100_CalibratedObs_0.15_0.38,0.15,0.38,Naive-5Step,6.0,7.4933,146,110,75.3425,103,77,74.7573,25.2427
