@@ -1,0 +1,778 @@
+\documentclass[journal]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsfonts,amsthm,mathtools}
+\usepackage{graphicx,booktabs,array,multirow,tabularx}
+\usepackage{algorithm,algpseudocode}
+\usepackage{placeins}
+\usepackage{cite,url,microtype}
+\usepackage{balance}
+
+\interdisplaylinepenalty=2500
+
+\newtheorem{definition}{Definition}
+\newtheorem{proposition}{Proposition}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}
+\newtheorem{remark}{Remark}
+
+\newcommand{\F}{\mathcal{F}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\EE}{\mathbb{E}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Hnull}{\mathcal{H}}
+\newcommand{\WP}{W^{\mathrm{P}}}
+\newcommand{\WF}{W^{\mathrm{F}}}
+\newcommand{\dKL}{d_{\mathrm{KL}}}
+\newcommand{\Acal}{\mathcal{A}}
+\newcommand{\Aaff}{\mathcal{A}_{\mathrm{aff}}}
+
+\hyphenation{op-tical net-works semi-conduc-tor IEEE-Xplore}
+
+\begin{document}
+
+\title{Bidirectional Risk-Sensitive Evidence Acquisition with Anytime-Valid Assurance Decisions: Exact-Curvature Betting, Cost Lower Bounds, and Security Telemetry Validation}
+
+\author{Nguyen Minh Tuan$^1$, Member, IEEE, Bui Phi Hung$^1$, Nguyen Quang Sang$^2$, Nguyen Van Mui$^3$, and Phayung Meesad$^4$, Member, IEEE
+\thanks{$^1$Quantum Intelligence Algorithms Laboratory, Department of Information Security, Faculty of Information Technology, Posts and Telecommunications Institute of Technology, Ho Chi Minh City 70000, Viet Nam (e-mail: minhtuan@ptit.edu.vn; n23dcat028@student.ptithcm.edu.vn; ORCID: 0000-0002-4035-1759).}%
+\thanks{$^2$Wireless Communication Laboratory, Posts and Telecommunications Institute of Technology, Ho Chi Minh City, Viet Nam (e-mail: sangnq@ptit.edu.vn; ORCID: 0000-0002-1798-2296).}%
+\thanks{$^3$Faculty of Information Technology, Gia Dinh University, Ho Chi Minh City, Viet Nam (e-mail: muinv@giadinh.edu.vn).}%
+\thanks{$^4$Department of Information Technology and Management, King Mongkut's University of Technology North Bangkok, 1518 Pracharat 1 Road, Wongsawang, Bangsue, Bangkok 10800, Thailand (e-mail: phayung.m@itd.kmutnb.ac.th; ORCID: 0000-0002-3742-6457).}%
+}
+
+\maketitle
+
+\begin{abstract}
+Continuous cybersecurity assurance inspects heterogeneous telemetry probes whose computational cost and diagnostic precision span orders of magnitude, yet optional stopping invalidates fixed-sample error guarantees. Legacy one-sided risk-sensitive assurance policies suffer from three structural obstructions. Signed linear scoring reverses cost preference above the unsafe threshold, fixed betting stakes cap logarithmic wealth growth, and unconstrained probe selection causes budget-infeasible premature termination. This paper introduces Bi-RSAP-ONS, a bidirectional risk-sensitive evidence-acquisition policy paired with an anytime-valid dual e-process certificate driven by exact-curvature normalized Online Newton Step (ONS) betting. Formal analysis proves non-bankruptcy, anytime error control under predictable selection, and a zero-gap $O(\log T)$ logarithmic wealth regret bound using exact self-concordant curvature constants. The theory also derives non-asymptotic and asymptotic Chernoff--Kullback--Leibler (KL) cost lower bounds, proves elimination of the cost-inversion paradox, and establishes exact lag-1 Markovian autocorrelation boundaries alongside shifted-null guardrails. Evaluation spans ten paired seeds (20,000 episodes per policy across twelve distinct baselines). Bi-RSAP-ONS lowers mean cost to 12.43 units (median 9.5), cutting expenditure by 60.04\% versus legacy RSAP (31.10) and 68.19\% versus uniform fixed certification (39.08; Wilcoxon $p=0.00195$). The policy also cuts unsafe undecided rates from 3.66\% to 0.07\% and operates within $1.65\times$ of the unconstrained Chernoff--KL lower bound (7.53) at 0.27\% false acceptance ($\alpha=5\%$). Validation on held-out NSL-KDD flows (22,544 records) and seven-host Loghub security logs (14,000 events) exposes an unscreened blind-probe trap (12.03\% and 100.0\% false acceptance). A leakage-free train-calibrated admission gate restores 0.08\% and 3.85\% false acceptance while cutting mean cost by 76.86\% and 95.63\% versus legacy RSAP. Stress sweeps across twenty deceptive probes, Markov bursts, and shift contamination quantify exact short-horizon trade-offs and validity boundaries.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Cybersecurity assurance, anytime-valid inference, e-process, Online Newton Step betting, Chernoff--KL lower bound, cost-sensitive evidence acquisition, intrusion detection, security log auditing.
+\end{IEEEkeywords}
+
+\section{Introduction}\label{sec:introduction}
+Modern security assurance pipelines must decide continuously whether a network segment, host service, or software control remains within acceptable operational risk, violates security tolerances, or requires further inspection. Gathering evidence across an entire telemetry stack is rarely economical. Stateless packet-header filters execute in sub-microsecond latency, mid-tier keyword scanners and host-aggregate decision trees require moderate compute, and deep forensic parsers or full-feature ensemble inspectors incur tens of times greater central processing unit (CPU) overhead. Fixed round-robin auditing wastes compute on expensive forensic tiers during benign operation, whereas adaptive acquisition policies that terminate once accumulated evidence appears decisive invalidate classical fixed-sample error rates under optional stopping~\cite{ramdas2023,grunwald2024,howard2021}.
+
+Safe anytime-valid inference (SAVI) decouples sequential decision validity from the sampling rule by tracking nonnegative test supermartingales, or e-processes, whose first-crossing probabilities remain bounded at arbitrary stopping times via Ville's maximal inequality~\cite{ramdas2023,grunwald2024,waudby2024}. Separating the evidence-acquisition controller from the decision certificate permits history-dependent probe selection without recalibrating decision thresholds whenever the sampling schedule adapts~\cite{fischer2025,koning2026,taga2026}. In cybersecurity compliance and selective auditing, however, combining a valid betting certificate with a naive cost-aware scheduler exposes severe algorithmic and operational pathologies that remain unaddressed in prior bounded-simulation work.
+
+Three technical obstructions limit legacy one-sided risk-sensitive assurance policies (RSAP)~\cite{briliyant2026,taylor2026,becerril2026}. First, legacy RSAP ranks probes by a signed linear numerator divided by unit cost, $(\tau_U - q_{a,t})/c_a$, where $\tau_U$ denotes the unsafe loss threshold and $q_{a,t}$ is an optimistic loss estimate. Whenever a system is genuinely unsafe ($q_{a,t} > \tau_U$), the numerator turns negative. Dividing a negative quantity by a larger cost $c_a$ produces a less negative score, reversing the cost ranking and pushing unsafe sampling onto the costliest probe. Second, fixing betting stakes at a conservative constant ($\lambda_P = \lambda_F = 0.5$) leaves more than half of the available Kullback--Leibler (KL) log-wealth growth rate unrealized, imposing a $2.27\times$ theoretical floor penalty relative to log-optimal Kelly betting. Third, checking budget affordability only after selecting an unconstrained argmax causes premature budget-infeasible stalls when remaining expenditure cannot cover the selected probe even though cheaper informative probes remain affordable. Beyond algorithmic efficiency, deploying adaptive cost-sensitive certification on real security telemetry introduces a fourth operational hazard. When an unscreened cheap probe degrades under zero-day attack shift or omits a host fault schema, the probe's true alert rate can fall below $\tau_U$. Every cost-minimizing policy then locks onto that cheap blind probe and breaks anytime error control.
+
+This study addresses one central scientific question within a heterogeneous-cost sequential security assurance model. Can a strictly predictable bidirectional Chernoff--KL acquisition policy paired with exact-curvature Online Newton Step (ONS) betting and train-calibrated probe admission gating approach the information-theoretic Chernoff--KL cost lower bound across both regimes? The study simultaneously checks whether that architecture preserves anytime-valid error control and maps failure boundaries transparently under real telemetry, burst dependence, and null contamination.
+
+To answer this question, the present work develops Bi-RSAP-ONS (Bidirectional Risk-Sensitive Assurance Policy with Exact-Curvature Online Newton Step Betting). As summarized in Figure~\ref{fig:architecture}, Bi-RSAP-ONS operates strictly inside the pre-observation filtration $\F_{t-1}$ across three coordinated mechanisms. (1) A smooth log-wealth regime switch $w_t = \sigma(\log \WP_{t-1} - \log \WF_{t-1})$ steers probe valuation toward acceptance evidence in benign regimes and rejection evidence in adverse regimes without peeking at latent state. (2) A nonnegative bidirectional capped Chernoff--KL growth-per-cost ratio is maximized over the budget-feasible probe set $\Aaff(B - C_{t-1})$, eliminating both the cost-inversion paradox and premature budget stalls. (3) Exact-curvature normalized ONS adaptive betting updates strictly $\F_{t-1}$-predictable stakes $(\lambda_{P,t}, \lambda_{F,t})$ with a closed-form self-concordant curvature constant $\gamma_s$ and accumulator $V_{s,t}$. That update achieves zero-gap $O(\log T)$ logarithmic wealth regret relative to the best fixed stake in hindsight. Upstream of acquisition, a leakage-free Probe Admission Gate screens candidate security probes on an internal calibration partition before deployment so that low-cost probes failing to clear unsafe detection margins never enter the active pool.
+
+\begin{figure*}[ht!]
+\centering
+\includegraphics[width=\textwidth]{fig1.pdf}
+\caption{End-to-end architecture and mechanistic contrast of Bi-RSAP-ONS against legacy one-sided RSAP. Panel~(a) orders the heterogeneous security telemetry probe tiers upstream of the pre-observation filtration barrier $\F_{t-1}$, where a train-calibrated Probe Admission Gate filters out blind low-cost probes. Panel~(b) contrasts predictable selection inside $\F_{t-1}$: legacy signed scoring $(\tau_U - q_a)/c_a$ inverts cost preference above $\tau_U$ (diverting 23.5\% of unsafe pulls onto the $4\times$ costliest probe $a_4$ and leaving 3.66\% of unsafe episodes unresolved), whereas Bi-RSAP-ONS combines a log-wealth regime switch $w_t$, nonnegative capped Chernoff--KL cost ratios over affordable probes $\Aaff$, and exact-curvature ONS betting (with accumulator $V_t$) to eliminate cost inversion (0.0\% $a_4$ pulls, 0.07\% unresolved). Panel~(c) illustrates the post-observation anytime certificate kernel tracking dual martingale wealth trajectories $(W_t^{\mathrm{P}}, W_t^{\mathrm{F}})$ against $1/\alpha = 20$ to emit terminal verdicts.}
+\label{fig:architecture}
+\end{figure*}
+
+Four connected contributions establish the theoretical, algorithmic, and empirical properties of Bi-RSAP-ONS while explicitly documenting operational boundaries. First, formal analysis (Propositions~\ref{prop:positivity}--\ref{prop:inversion}, Theorems~\ref{thm:anytime}--\ref{thm:chernoff_lb}, and Corollary~\ref{cor:markov_contam}) proves non-bankruptcy, anytime-valid error control under predictable adaptive selection, and a zero-gap $O(\log T)$ logarithmic wealth regret bound for exact-curvature ONS betting. The proofs also derive non-asymptotic and asymptotic Chernoff--KL cost lower bounds, eliminate the cost-inversion paradox, and establish exact lag-1 Markovian autocorrelation boundaries alongside shifted-null guardrails. Second, exhaustive $2^{10}$ binary-sequence verification confirms zero arithmetic, positivity, supermartingale, and regret violations across 103,424 checks per side. A ten-seed benchmark across twelve distinct policies further shows 60.04\% mean cost reduction over legacy RSAP, a 52-fold cut in unresolved unsafe episodes, and expenditure within $1.65\times$ of the Chernoff--KL lower bound. Third, validation on held-out NSL-KDD flows and seven-host Loghub logs uncovers the Cheap Blind-Probe Trap on unscreened pools. Those runs confirm that leakage-free admission gating restores anytime safety with 76.86\%--95.63\% cost cuts, and establish the mixed-window alert-rate attenuation law. Fourth, adversarial stress evaluations across up to twenty deceptive probes, Markovian burst dependence, and $\eps$-contamination shifts quantify short-horizon cold-start trade-offs and empirically confirm Corollary~\ref{cor:markov_contam}.
+
+\section{Related Work}\label{sec:related}
+\subsection{Anytime-Valid Inference and Adaptive Betting}
+Classical sequential testing originated with Wald's sequential probability ratio test (SPRT) for simple point hypotheses~\cite{wald1945}, yet applying point-hypothesis likelihood ratios to composite or misspecified security loss streams breaks nominal Type I error control. Modern time-uniform inference resolves optional stopping through nonparametric confidence sequences~\cite{howard2021,waudby2024} and game-theoretic test martingales, e-values, and e-processes~\cite{ramdas2023,grunwald2024,shafer2011,shafer2021,vovk2021,wasserman2020}. Within this betting framework, a predictable wager multiplies accumulated evidence capital after each bounded outcome. Ville's maximal inequality guarantees anytime Type I error control whenever every one-step betting factor maintains conditional expectation at most one under the null.
+
+Recent 2025--2026 contributions have broadened anytime-valid testing across sequential Monte Carlo stopping~\cite{fischer2025}, induced anytime-valid terminal tests~\cite{koning2026}, evidential comparisons between e-values and likelihoods~\cite{chugg2026}, and horizon-aware betting policies~\cite{taga2026}. Parallel studies extend these tools to online multiple testing and false discovery rate control~\cite{tavyrikov2026,yao2026,wang2025bh}, linear-model inference~\cite{lindon2026}, and uniform mean estimation~\cite{clerico2026}. To optimize log-wealth growth without knowing the true data distribution in advance, Waudby-Smith and Ramdas~\cite{waudby2024} popularized Online Newton Step (ONS) betting derived from exp-concave online convex optimization~\cite{hazan2007,cutkosky2018}. Standard ONS treatments typically adopt approximate curvature constants calibrated for symmetric $[-1,1]$ payoffs. For asymmetric security thresholds $(\tau_S,\tau_U)$ with directional stake caps $c_{\max}\in(0,1)$, the present paper derives the exact closed-form self-concordance curvature constant $\gamma_s = \phi(M_{+,s}-1)$ and threshold-invariant regularization $V_{s,0}=1/(\gamma_s c_{\max})$. This construction yields a zero-gap non-asymptotic logarithmic wealth regret bound verified exhaustively across binary sequences.
+
+\subsection{Cost-Aware Active Sequential Testing and Lower Bounds}
+Chernoff~\cite{chernoff1959} founded active sequential experimental design by matching sampling proportions to maximize the minimum KL divergence against alternative hypotheses. Building on that foundation, Naghshvar and Javidi~\cite{naghshvar2013} established asymptotic optimality and non-asymptotic analysis for active sequential hypothesis testing under uniform action costs. In pure-exploration multi-armed bandits, Kaufmann, Capp\'{e}, and Garivier~\cite{kaufmann2016} proved the canonical sequential change-of-measure lower bound linking expected sample complexity to KL divergences via the data-processing inequality. Contemporary work further analyzes optimal testing and post-experiment causal inference after adaptively collected sequential experiments~\cite{adusumilli2026,bibaut2025,dwivedi2025}.
+
+However, standard active sequential testing formulations either assume uniform per-sample cost, rely on known parametric likelihoods across all actions, or optimize sample counts rather than heterogeneous monetary or CPU acquisition expenditure under hard episode budgets. Extending the Kaufmann--Capp\'{e}--Garivier change-of-measure framework to heterogeneous action costs $\{c_a\}_{a\in\Acal}$ and composite conditional-mean nulls $(\Hnull_U,\Hnull_S)$ exposes the exact cost limit. The fundamental information-theoretic ceiling is governed by maximum KL divergence per unit cost, $R_S^* = \max_a \dKL(p_{a,S}\,\|\,\tau_U)/c_a$ and $R_U^* = \max_a \dKL(p_{a,U}\,\|\,\tau_S)/c_a$. Matching a predictable scheduler's numerator directly to the stake-capped Kelly log-wealth growth rate aligns empirical selection with this lower bound while preserving anytime validity.
+
+\subsection{Security Assurance, Telemetry Monitoring, and Resource-Aware Scheduling}
+Continuous security assurance and compliance monitoring require traceable, auditable evidence pipelines across heterogeneous endpoints~\cite{briliyant2026,taylor2026,becerril2026}. Conformance-checking studies highlight the gap between observable telemetry streams and formal compliance predicates~\cite{genga2025,grohs2026}, while full-chain auditing frameworks integrate sequential and cross-sectional evidence for reasonable assurance~\cite{wang2026auditing}. Reinforcement-learning and Bayesian experimental design schedulers have been explored for adaptive audit sampling and risk-based inspection~\cite{luo2025,gao2026}, yet learned black-box policies do not provide finite-sample optional-stopping guarantees and depend on task-specific reward shaping.
+
+In operational cybersecurity evaluation, two public telemetry benchmarks capture complementary inspection challenges. NSL-KDD~\cite{tavallaee2009} introduces real distribution shift through unseen zero-day attack types in the held-out test partition, whereas Loghub~\cite{zhu2023} aggregates real multi-host system and security log streams exhibiting strong temporal burst autocorrelation. Adjacent systems studies examine smoothing-aware heterogeneous cache replacement in SLOT-GUARD-LRU~\cite{tuan2026slot}, support-adaptive communication in FedPUC~\cite{fedpuc2026}, and controlled failure-boundary mapping of rigid physical priors~\cite{retarded2026}. Those works highlight the value of pairing resource-normalized algorithms with explicit boundary falsification rather than reporting nominal operating points alone. Following that boundary-mapping principle, the present work evaluates Bi-RSAP-ONS not only on controlled stationary benchmarks but also across unscreened versus admitted real telemetry pools, bursty Markov streams, and shifted-null contamination sweeps.
+
+\subsection{Positioning Relative to Prior Directions}
+As organized in Table~\ref{tab:prior}, Bi-RSAP-ONS bridges four previously fragmented literatures. Safe anytime-valid betting supplies the supermartingale decision kernel~\cite{grunwald2024,waudby2024,fischer2025,koning2026}, and active sequential testing supplies the KL optimality benchmark~\cite{chernoff1959,naghshvar2013,kaufmann2016}. Online convex optimization supplies logarithmic-regret stake adaptation~\cite{hazan2007,cutkosky2018}, while cybersecurity telemetry auditing supplies heterogeneous CPU-costed probes, distribution shift, and burst dependence~\cite{briliyant2026,tavallaee2009,zhu2023}. Earlier bounded simulations suffered from one-sided cost inversion, fixed stakes, and code-identical comparators. In contrast, the present study establishes formal optimality and boundary theorems and validates twelve genuinely distinct policies across controlled and public security workloads.
+
+\begin{table*}[ht!]
+\centering
+\caption{Technical positioning of Bi-RSAP-ONS relative to closest research directions across selection objects, inferential guarantees, cost models, and empirical validation.}\label{tab:prior}
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{p{0.19\textwidth}p{0.21\textwidth}p{0.22\textwidth}p{0.31\textwidth}}
+\toprule
+Research Direction & Selection / Evidence Object & Stopping or Error Criterion & Relation and Gap Addressed by Bi-RSAP-ONS \\
+\midrule
+Betting and anytime-valid testing~\cite{ramdas2023,grunwald2024,waudby2024,fischer2025,koning2026} & Sequential bounded outcomes, e-values, adaptive wealth & Time-uniform Type I error under composite conditional-mean nulls & Supplies dual supermartingale kernel; Bi-RSAP-ONS adds exact-curvature ONS regret constants and cost-normalized probe selection \\
+Active sequential testing and bandits~\cite{chernoff1959,naghshvar2013,kaufmann2016} & Multi-experiment sampling allocation under known or learned arms & Asymptotic or fixed-confidence sample complexity & Extends change-of-measure KL lower bounds to heterogeneous action costs $c_a$ and composite nulls $(\Hnull_U,\Hnull_S)$ \\
+Adaptive audit and inspection RL~\cite{wang2026auditing,luo2025,gao2026} & Deep Q-networks or Bayesian inspection schedulers & Expected cost, miss rate, or reward trade-offs & Lacks finite-sample optional-stopping guarantees; Bi-RSAP-ONS enforces anytime $\alpha$-validity with $O(K)$ complexity \\
+Continuous cyber assurance and telemetry~\cite{briliyant2026,taylor2026,tavallaee2009,zhu2023} & Heterogeneous network flow classifiers and SIEM log parsers & Detection accuracy, CPU latency, and audit traceability & Exposes blind-probe trap and burst autocorrelation; Bi-RSAP-ONS adds train-calibrated admission gating and guardrails \\
+Bi-RSAP-ONS (present study) & Heterogeneous-cost security probes with bounded loss $X_t\in[0,1]$ & Dual anytime e-process certificate with exact-curvature ONS betting & Eliminates cost inversion, achieves $1.65\times$ Chernoff--KL LB, and validates on NSL-KDD, Loghub, and adversarial stress sweeps \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\section{Sequential Assurance Problem, Filtration, and Theoretical Foundations}\label{sec:theory}
+\subsection{Heterogeneous Evidence Probes, Budgets, and Decision States}
+Consider a finite library of $K\ge 2$ heterogeneous evidence-acquisition probes $\Acal = \{a_0, a_1, \ldots, a_{K-1}\}$. Each probe $a\in\Acal$ carries a known positive acquisition cost $c_a > 0$ (representing normalized CPU inference latency, query expenditure, or parser overhead). At each sequential step $t = 1, 2, \ldots, H$ up to a finite observation horizon $H$, an acquisition policy selects one probe $A_t \in \Acal$, incurs expenditure $c_{A_t}$, and observes a bounded security loss $X_t \in [0, 1]$. Here $X_t = 1$ marks an adverse alert, control failure, or attack detection, whereas $X_t = 0$ marks a clean observation.
+
+Let $\Xi_0$ denote any policy initialization seed independent of future evidence. The pre-observation filtration encoding all history available immediately before selecting $A_t$ is
+\begin{equation}\label{eq:filtration}
+\F_{t-1} = \sigma\bigl(A_1, X_1, \ldots, A_{t-1}, X_{t-1}, \Xi_0\bigr), \qquad \F_0 = \sigma(\Xi_0).
+\end{equation}
+An acquisition rule and betting rule are strictly predictable when both $A_t$ and the pair of betting stakes $(\lambda_{P,t}, \lambda_{F,t})$ are $\F_{t-1}$-measurable. Cumulative acquisition expenditure after $t$ accepted observations is
+\begin{equation}\label{eq:cumcost}
+C_t = \sum_{i=1}^{t} c_{A_i}, \qquad C_0 = 0,
+\end{equation}
+subject to a hard episode budget $B > 0$ such that $C_t \le B$ holds at every step. Defining the budget-feasible probe subset prior to step $t$ as
+\begin{equation}\label{eq:affset}
+\Aaff(B - C_{t-1}) = \{a \in \Acal : c_a \le B - C_{t-1}\},
+\end{equation}
+an episode terminates with $T = t - 1$ whenever $\Aaff(B - C_{t-1}) = \emptyset$ (or, for legacy schedulers without budget-feasible filtering, whenever the unconstrained choice violates $C_{t-1} + c_{A_t} > B$).
+
+Fix two separation thresholds satisfying $0 < \tau_S < \tau_U < 1$ (default $\tau_S = 0.25$, $\tau_U = 0.55$). The assurance decision contrasts two nonparametric composite conditional-mean null hypotheses over the adapted process $(A_t, X_t)_{t\ge 1}$:
+\begin{align}
+\Hnull_U &= \bigl\{P : \EE_P[X_t \mid \F_{t-1}] \ge \tau_U \text{ a.s.\ for all } t \ge 1\bigr\},\label{eq:null_unsafe}\\
+\Hnull_S &= \bigl\{P : \EE_P[X_t \mid \F_{t-1}] \le \tau_S \text{ a.s.\ for all } t \ge 1\bigr\}.\label{eq:null_safe}
+\end{align}
+Rejecting $\Hnull_U$ certifies an acceptance decision ($\mathrm{PASS}$), and rejecting $\Hnull_S$ certifies a rejection decision ($\mathrm{FAIL}$). The gap $(\tau_S, \tau_U)$ serves as an explicit indifference zone where intermediate loss rates are not forced into hasty decisions. Consider stationary environments indexed by latent state $z \in \{S, U\}$ where probe $a$ emits Bernoulli losses with mean $p_{a,z}$ independent of $\F_{t-1}$ given $A_t = a$. In such settings, the unsafe null in Equation~\eqref{eq:null_unsafe} holds for every predictable policy if $\min_{a\in\Acal} p_{a,U} \ge \tau_U$, and the safe null in Equation~\eqref{eq:null_safe} holds if $\max_{a\in\Acal} p_{a,S} \le \tau_S$.
+
+\begin{definition}[Terminal Assurance Rates and Acquisition Expenditure]\label{def:metrics}
+Let an evaluation cohort consist of $n_S$ ground-truth safe episodes ($z_i = S$) and $n_U$ ground-truth unsafe episodes ($z_i = U$), with terminal decisions $D_i \in \{\mathrm{PASS}, \mathrm{FAIL}, \mathrm{CONFLICT}, \mathrm{UNKNOWN}, \mathrm{INVALID}\}$ and terminal expenditures $C_{T_i}$ from Equation~\eqref{eq:cumcost}. The empirical false-acceptance (false-PASS) rate, false-rejection (false-FAIL) rate, safe-acceptance coverage, unsafe-rejection completion, and unsafe undecided rate are defined respectively as
+\begin{align}
+\hat{r}_{\mathrm{FP}} &= \frac{1}{n_U}\sum_{i:z_i=U}\one\{D_i=\mathrm{PASS}\},\nonumber\\
+\hat{r}_{\mathrm{FF}} &= \frac{1}{n_S}\sum_{i:z_i=S}\one\{D_i=\mathrm{FAIL}\},\label{eq:err_rates}\\
+\hat{q}_S &= \frac{1}{n_S}\sum_{i:z_i=S}\one\{D_i=\mathrm{PASS}\},\nonumber\\
+\hat{q}_U &= \frac{1}{n_U}\sum_{i:z_i=U}\one\{D_i=\mathrm{FAIL}\},\label{eq:comp_rates}
+\end{align}
+with unsafe undecided frequency $\hat{u}_U = n_U^{-1}\sum_{i:z_i=U}\one\{D_i=\mathrm{UNKNOWN}\}$. Expenditure is reported across all episodes (including unresolved episodes) via overall mean and median $C_{T_i}$ alongside state-conditioned safe and unsafe means.
+\end{definition}
+
+Reporting all quantities in Equations~\eqref{eq:err_rates}--\eqref{eq:comp_rates} together prevents conservative stalling from masquerading as strong safety: a policy that rarely stops achieves small $\hat{r}_{\mathrm{FP}}$ only by driving $\hat{u}_U$ upward and failing to flag unsafe systems.
+
+\subsection{Anytime-Valid Dual E-Process Certificate and Exact-Curvature ONS Betting}
+Evidence against $\Hnull_U$ and $\Hnull_S$ is tracked by a pair of multiplicative wealth processes initialized at $\WP_0 = \WF_0 = 1$:
+\begin{align}
+\WP_t &= \WP_{t-1}\bigl[1 + \lambda_{P,t}(\tau_U - X_t)\bigr],\label{eq:wp_update}\\
+\WF_t &= \WF_{t-1}\bigl[1 + \lambda_{F,t}(X_t - \tau_S)\bigr].\label{eq:wf_update}
+\end{align}
+Given target error levels $\alpha_P, \alpha_F \in (0, 1)$ (default $\alpha_P = \alpha_F = 0.05$, giving decision boundaries $b_P = 1/\alpha_P = 20$ and $b_F = 1/\alpha_F = 20$), the certificate emits an auditable terminal status immediately after step $t$:
+\begin{equation}\label{eq:cert_decision}
+D_t = \begin{cases}
+\mathrm{CONFLICT}, & \WP_t \ge b_P \text{ and } \WF_t \ge b_F,\\
+\mathrm{PASS},     & \WP_t \ge b_P \text{ and } \WF_t < b_F,\\
+\mathrm{FAIL},     & \WP_t < b_P \text{ and } \WF_t \ge b_F,\\
+\mathrm{UNKNOWN},  & \text{otherwise},
+\end{cases}
+\end{equation}
+while rejecting duplicate evidence identifiers or out-of-range losses $X_t \notin [0,1]$ as $\mathrm{INVALID}$. Any status outside $\mathrm{UNKNOWN}$ terminates the episode immediately.
+
+To achieve near-optimal log-wealth accumulation without risking bankruptcy, fix a directional stake cap $c_{\max} \in (0, 1)$ (default $c_{\max} = 0.65$) and define the admissible upper stake limits
+\begin{equation}\label{eq:lambda_caps}
+\lambda_{\max,P} = \frac{c_{\max}}{1 - \tau_U}, \qquad \lambda_{\max,F} = \frac{c_{\max}}{\tau_S}.
+\end{equation}
+For $\tau_S = 0.25$, $\tau_U = 0.55$, and $c_{\max} = 0.65$, Equation~\eqref{eq:lambda_caps} yields $\lambda_{\max,P} = 13/9 \approx 1.4444$ and $\lambda_{\max,F} = 2.60$---strictly wider than the legacy fixed interval $[0, 1]$ while guaranteeing bounded worst-case single-step drawdown. Parameterizing each side via normalized stakes $\eta_{P,t} = \lambda_{P,t}(1-\tau_U) \in [0, c_{\max}]$ and $\eta_{F,t} = \lambda_{F,t}\tau_S \in [0, c_{\max}]$ together with normalized payoffs
+\begin{align}
+u_{P,t} &= \frac{\tau_U - X_t}{1 - \tau_U} \in [-1, r_{\max,P}], \quad r_{\max,P} = \frac{\tau_U}{1 - \tau_U},\label{eq:norm_u_p}\\
+u_{F,t} &= \frac{X_t - \tau_S}{\tau_S} \in [-1, r_{\max,F}], \quad r_{\max,F} = \frac{1 - \tau_S}{\tau_S},\label{eq:norm_u_f}
+\end{align}
+casts Equations~\eqref{eq:wp_update}--\eqref{eq:wf_update} into the unified canonical betting form $1 + \lambda_{P,t}(\tau_U - X_t) = 1 + \eta_{P,t} u_{P,t}$ and $1 + \lambda_{F,t}(X_t - \tau_S) = 1 + \eta_{F,t} u_{F,t}$.
+
+\begin{proposition}[Nonnegative Betting Factors and Non-Bankruptcy]\label{prop:positivity}
+For any observation $X_t \in [0, 1]$, thresholds $0 < \tau_S < \tau_U < 1$, cap $c_{\max} \in (0, 1)$, and directional stakes $\lambda_{P,t} \in [0, \lambda_{\max,P}]$ and $\lambda_{F,t} \in [0, \lambda_{\max,F}]$ from Equation~\eqref{eq:lambda_caps}, every multiplicative factor in Equations~\eqref{eq:wp_update}--\eqref{eq:wf_update} satisfies
+\begin{equation}\label{eq:factor_floor}
+\begin{aligned}
+1 + \lambda_{P,t}(\tau_U - X_t) &\ge 1 - c_{\max} > 0,\\
+1 + \lambda_{F,t}(X_t - \tau_S) &\ge 1 - c_{\max} > 0.
+\end{aligned}
+\end{equation}
+Starting from $\WP_0 = \WF_0 = 1$, both wealth processes remain strictly positive at all $t \ge 0$, permitting exact log-wealth arithmetic without bankruptcy or overflow.
+\end{proposition}
+\begin{proof}
+Since $X_t \in [0, 1]$, Equations~\eqref{eq:norm_u_p}--\eqref{eq:norm_u_f} imply $u_{P,t} \ge -1$ (attained at $X_t = 1$) and $u_{F,t} \ge -1$ (attained at $X_t = 0$). Because $\eta_{P,t}, \eta_{F,t} \in [0, c_{\max}]$, each canonical factor satisfies $1 + \eta_{s,t} u_{s,t} \ge 1 - c_{\max} > 0$ for $s \in \{P, F\}$, establishing Equation~\eqref{eq:factor_floor}. Induction from unit initial wealth preserves strict positivity for all $t$.
+\end{proof}
+
+\begin{theorem}[Anytime False-Acceptance and False-Rejection Control]\label{thm:anytime}
+Let $(\F_t)_{t\ge 0}$ be the filtration in Equation~\eqref{eq:filtration}, let $A_t \in \Acal$ and directional stakes $\lambda_{P,t} \in [0, \lambda_{\max,P}]$, $\lambda_{F,t} \in [0, \lambda_{\max,F}]$ be strictly $\F_{t-1}$-predictable, and let $\WP_t, \WF_t$ evolve according to Equations~\eqref{eq:wp_update}--\eqref{eq:wf_update}. For any stopping time $T$ with respect to $(\F_t)_{t\ge 0}$---including any data-dependent, budget-truncated, or horizon-capped stopping time---the terminal decision in Equation~\eqref{eq:cert_decision} satisfies
+\begin{align}
+\sup_{P \in \Hnull_U} \PP_P(D_T = \mathrm{PASS})
+&\le \sup_{P \in \Hnull_U} \PP_P(\exists t \le T : \WP_t \ge \alpha_P^{-1})\nonumber\\
+&\le \alpha_P,\label{eq:ville_pass}\\
+\sup_{P \in \Hnull_S} \PP_P(D_T = \mathrm{FAIL})
+&\le \sup_{P \in \Hnull_S} \PP_P(\exists t \le T : \WF_t \ge \alpha_F^{-1})\nonumber\\
+&\le \alpha_F.\label{eq:ville_fail}
+\end{align}
+\end{theorem}
+\begin{proof}
+By Proposition~\ref{prop:positivity}, $(\WP_t)_{t\ge 0}$ and $(\WF_t)_{t\ge 0}$ are strictly positive processes with $\WP_0 = \WF_0 = 1$. For any $P \in \Hnull_U$, strict $\F_{t-1}$-measurability of $\WP_{t-1}$ and $\lambda_{P,t} \ge 0$ yields
+\begin{equation}\label{eq:supermart_step}
+\begin{aligned}
+\EE_P[\WP_t \mid \F_{t-1}]
+&= \WP_{t-1}\bigl(1 + \lambda_{P,t}(\tau_U - \EE_P[X_t \mid \F_{t-1}])\bigr)\\
+&\le \WP_{t-1},
+\end{aligned}
+\end{equation}
+using $\EE_P[X_t \mid \F_{t-1}] \ge \tau_U$ from Equation~\eqref{eq:null_unsafe}. Thus $(\WP_t)$ is a nonnegative $(\F_t)$-supermartingale under every $P \in \Hnull_U$. Applying Ville's maximal inequality~\cite{ramdas2023,grunwald2024} gives $\PP_P(\sup_{t\ge 0} \WP_t \ge 1/\alpha_P) \le \alpha_P$. Because $\{D_T = \mathrm{PASS}\} \subseteq \{\exists t \le T : \WP_t \ge 1/\alpha_P\} \subseteq \{\sup_{t\ge 0}\WP_t \ge 1/\alpha_P\}$, Equation~\eqref{eq:ville_pass} follows. Repeating the identical step under $P \in \Hnull_S$ with $\EE_P[X_t \mid \F_{t-1}] \le \tau_S$ from Equation~\eqref{eq:null_safe} shows $\EE_P[\WF_t \mid \F_{t-1}] \le \WF_{t-1}$ and proves Equation~\eqref{eq:ville_fail}.
+\end{proof}
+
+Notice that Equation~\eqref{eq:supermart_step} relies solely on $\F_{t-1}$-predictability of both $A_t$ and $(\lambda_{P,t}, \lambda_{F,t})$. Consequently, adaptive ONS betting updates performed strictly after observing $X_t$ preserve anytime validity without any Bonferroni correction or sample splitting. To specify the exact-curvature normalized ONS update for each side $s \in \{P, F\}$, define the exact worst-case wealth-ratio ceiling and global self-concordance curvature constant:
+\begin{equation}\label{eq:ons_gamma}
+\begin{aligned}
+M_{+,s} &= \frac{1 + c_{\max} r_{\max,s}}{1 - c_{\max}} > 1,\\
+\gamma_s &= \frac{M_{+,s} - 1 - \log M_{+,s}}{(M_{+,s} - 1)^2} > 0.
+\end{aligned}
+\end{equation}
+Initialize the ONS second-moment accumulator at $V_{s,0} = 1/(\gamma_s c_{\max})$ and the first-step normalized stakes at $\eta_{P,1} = \min\{c_{\max}, 0.5(1-\tau_U)\}$ and $\eta_{F,1} = \min\{c_{\max}, 0.5\tau_S\}$ (yielding $\lambda_{P,1} = \lambda_{F,1} = 0.5$ at $t=1$). After observing $X_t$ and updating wealth with the pre-observation stake $\eta_{s,t}$, compute the negative log-wealth gradient, update the ONS accumulator $V_{s,t}$, and project the next-step stake onto $[0, c_{\max}]$:
+\begin{align}
+z_{s,t} &= -\frac{u_{s,t}}{1 + \eta_{s,t} u_{s,t}}, \qquad V_{s,t} = V_{s,t-1} + z_{s,t}^2,\label{eq:ons_accum}\\
+\eta_{s,t+1} &= \Pi_{[0, c_{\max}]}\!\left(\eta_{s,t} - \frac{z_{s,t}}{2\gamma_s V_{s,t}}\right),\label{eq:ons_proj}
+\end{align}
+where $\Pi_{[0,c_{\max}]}(y) = \min\{c_{\max}, \max\{0, y\}\}$. Notice that the choice $V_{s,0} = 1/(\gamma_s c_{\max})$ renders the initial unconstrained Newton step scaling $1/(2\gamma_s V_{s,0}) = c_{\max}/2$ independent of the threshold asymmetry $(\tau_S, \tau_U)$.
+
+\begin{theorem}[Zero-Gap $O(\log T)$ Wealth Regret of Exact-Curvature Normalized ONS Betting]\label{thm:ons_regret}
+Let $s \in \{P, F\}$ and let $X_1, \ldots, X_T \in [0, 1]$ be any arbitrary deterministic or adaptive sequence of bounded losses, with normalized payoffs $u_{s,t} \in [-1, r_{\max,s}]$ from Equations~\eqref{eq:norm_u_p}--\eqref{eq:norm_u_f}. Let $(\eta_{s,t})_{t=1}^{T}$ follow Equations~\eqref{eq:ons_gamma}--\eqref{eq:ons_proj} with $V_{s,0} = 1/(\gamma_s c_{\max})$. Then for every fixed competitor stake $\eta^* \in [0, c_{\max}]$, the cumulative logarithmic wealth regret obeys the exact zero-gap bound
+\begin{align}
+\mathcal{R}_T^s(\eta^*) &\triangleq \sum_{t=1}^{T} \log\frac{1 + \eta^* u_{s,t}}{1 + \eta_{s,t} u_{s,t}}\nonumber\\
+&\le c_{\max} + \frac{1}{4\gamma_s}\log\!\left(1 + \gamma_s c_{\max}\sum_{t=1}^{T} z_{s,t}^2\right),\label{eq:ons_regret_exact}
+\end{align}
+and since $|z_{s,t}| \le \max(1, r_{\max,s})/(1 - c_{\max}) \triangleq G_s$, worst-case regret grows at most logarithmically:
+\begin{equation}\label{eq:ons_regret_logT}
+\begin{aligned}
+\max_{\eta^* \in [0, c_{\max}]} \mathcal{R}_T^s(\eta^*)
+&\le c_{\max} + \frac{1}{4\gamma_s}\log\!\bigl(1 + \gamma_s c_{\max} G_s^2 T\bigr)\\
+&= O(\log T).
+\end{aligned}
+\end{equation}
+\end{theorem}
+\begin{proof}
+Drop the side index $s$ for clarity and set $\ell_t(\eta) = -\log(1 + \eta u_t)$, whose derivative at $\eta_t$ is $\ell_t'(\eta_t) = z_t = -u_t/(1 + \eta_t u_t)$. Define $\zeta_t = \frac{1 + \eta^* u_t}{1 + \eta_t u_t} - 1 = -z_t(\eta^* - \eta_t)$. Since both numerator and denominator lie in $[1 - c_{\max}, 1 + c_{\max} r_{\max}]$, the ratio satisfies $1 + \zeta_t \in [M_+^{-1}, M_+]$, hence $\zeta_t \in (-1, M_+ - 1]$. Express the scalar function $\phi(\zeta) = (\zeta - \log(1+\zeta))/\zeta^2$ ($\phi(0)=1/2$) via Taylor's integral remainder as
+\begin{equation}\label{eq:phi_integral}
+\phi(\zeta) = \int_{0}^{1} \frac{1 - \theta}{1 + \theta \zeta}\,d\theta.
+\end{equation}
+Because $(1 - \theta)/(1 + \theta\zeta)$ decreases strictly in $\zeta > -1$ for every $\theta \in (0, 1)$, Equation~\eqref{eq:phi_integral} implies $\phi(\zeta_t) \ge \phi(M_+ - 1) = \gamma$ from Equation~\eqref{eq:ons_gamma}. Therefore $\log(1 + \zeta_t) \le \zeta_t - \gamma \zeta_t^2$, which substitutes $\zeta_t = z_t(\eta_t - \eta^*)$ to give the exact global quadratic curvature inequality
+\begin{equation}\label{eq:quad_curv}
+\log\frac{1 + \eta^* u_t}{1 + \eta_t u_t} \le z_t(\eta_t - \eta^*) - \gamma z_t^2(\eta_t - \eta^*)^2.
+\end{equation}
+Next, non-expansiveness of Euclidean projection $\Pi_{[0,c_{\max}]}$ in Equation~\eqref{eq:ons_proj} for $\eta^* \in [0, c_{\max}]$ yields
+\begin{equation}\label{eq:proj_nonexp}
+(\eta_{t+1} - \eta^*)^2 \le (\eta_t - \eta^*)^2 - \frac{z_t(\eta_t - \eta^*)}{\gamma V_t} + \frac{z_t^2}{4\gamma^2 V_t^2}.
+\end{equation}
+Multiplying Equation~\eqref{eq:proj_nonexp} by $\gamma V_t > 0$, rearranging for $z_t(\eta_t - \eta^*)$, and substituting $z_t^2 = V_t - V_{t-1}$ from Equation~\eqref{eq:ons_accum} into Equation~\eqref{eq:quad_curv} gives
+\begin{equation}\label{eq:telescope_step}
+\begin{aligned}
+\log\frac{1 + \eta^* u_t}{1 + \eta_t u_t}
+&\le \gamma V_{t-1}(\eta_t - \eta^*)^2 - \gamma V_t(\eta_{t+1} - \eta^*)^2\\
+&\quad + \frac{z_t^2}{4\gamma V_t}.
+\end{aligned}
+\end{equation}
+Summing Equation~\eqref{eq:telescope_step} over $t = 1, \ldots, T$ telescopes the potential terms exactly. Because $\eta_1, \eta^* \in [0, c_{\max}]$ imply $(\eta_1 - \eta^*)^2 \le c_{\max}^2$, and $\gamma V_0 c_{\max}^2 = c_{\max}$ while $-\gamma V_T(\eta_{T+1}-\eta^*)^2 \le 0$, the leading boundary term is at most $c_{\max}$. Finally, applying the elementary inequality $1 - x \le -\log x$ to $x = V_{t-1}/V_t \in (0, 1]$ yields $z_t^2/V_t = 1 - V_{t-1}/V_t \le \log(V_t/V_{t-1})$, which telescopes to $\log(V_T/V_0) = \log(1 + \gamma c_{\max}\sum_{t=1}^{T} z_t^2)$. Combining both bounds proves Equation~\eqref{eq:ons_regret_exact}, and inserting $|z_t| \le G_s$ yields Equation~\eqref{eq:ons_regret_logT}.
+\end{proof}
+
+For the default parameters $(\tau_S, \tau_U, c_{\max}) = (0.25, 0.55, 0.65)$, Equation~\eqref{eq:ons_gamma} evaluates to $\gamma_P = 0.146340$ ($V_{P,0} = 10.5129$) and $\gamma_F = 0.095988$ ($V_{F,0} = 16.0277$). Because Theorem~\ref{thm:ons_regret} holds pathwise with zero slack for every sequence $X_1, \ldots, X_T$, average per-step log-wealth regret decays as $O(T^{-1}\log T)$ against the unknown optimal capped Kelly stake on every trajectory.
+
+\subsection{Information-Theoretic Chernoff--KL Cost Lower Bound}
+To benchmark empirical acquisition costs against the fundamental limit achievable by any $(\alpha_P, \alpha_F)$-valid sequential policy, let $\dKL(p\,\|\,q) = p\log(p/q) + (1-p)\log((1-p)/(1-q))$ denote the Bernoulli KL divergence in nats. Define the maximum unconstrained information-per-cost rates of the probe library $\Acal$ in the safe and unsafe regimes as
+\begin{align}
+R_S^* &= \max_{a\in\Acal} \frac{\dKL(p_{a,S}\,\|\,\tau_U)\,\one\{p_{a,S} < \tau_U\}}{c_a},\label{eq:rate_s_star}\\
+R_U^* &= \max_{a\in\Acal} \frac{\dKL(p_{a,U}\,\|\,\tau_S)\,\one\{p_{a,U} > \tau_S\}}{c_a}.\label{eq:rate_u_star}
+\end{align}
+Similarly, define the expected one-step log-wealth growth rates for stake $\lambda$,
+\begin{align}
+g_P(p, \lambda) &= (1-p)\log(1+\lambda\tau_U)\nonumber\\
+&\quad + p\log\bigl(1-\lambda(1-\tau_U)\bigr),\label{eq:gp_def}\\
+g_F(p, \lambda) &= (1-p)\log(1-\lambda\tau_S)\nonumber\\
+&\quad + p\log\bigl(1+\lambda(1-\tau_S)\bigr),\label{eq:gf_def}
+\end{align}
+and the exact stake-capped optimal growth rates over $[0, \lambda_{\max,s}]$:
+\begin{align}
+g_P^*(p; \lambda_{\max,P}) &= \max_{\lambda\in[0,\lambda_{\max,P}]} g_P(p,\lambda) = g_P\bigl(p, \lambda_P^*(p)\bigr),\label{eq:gp_star}\\
+g_F^*(p; \lambda_{\max,F}) &= \max_{\lambda\in[0,\lambda_{\max,F}]} g_F(p,\lambda) = g_F\bigl(p, \lambda_F^*(p)\bigr),\label{eq:gf_star}
+\end{align}
+where strict concavity of Equations~\eqref{eq:gp_def}--\eqref{eq:gf_def} in $\lambda$ yields the closed-form capped Kelly maximizers
+\begin{align}
+\lambda_P^*(p) &= \min\!\left\{\lambda_{\max,P},\,\frac{(\tau_U - p)_+}{\tau_U(1-\tau_U)}\right\},\label{eq:kelly_p}\\
+\lambda_F^*(p) &= \min\!\left\{\lambda_{\max,F},\,\frac{(p - \tau_S)_+}{\tau_S(1-\tau_S)}\right\},\label{eq:kelly_f}
+\end{align}
+with $(x)_+ = \max(0, x)$. When the cap is non-binding, direct substitution of Equations~\eqref{eq:kelly_p}--\eqref{eq:kelly_f} recovers the exact Kelly--KL identities $g_P(p, \lambda_P^{\mathrm{unc}}(p)) = \dKL(p\,\|\,\tau_U)$ for $p < \tau_U$ and $g_F(p, \lambda_F^{\mathrm{unc}}(p)) = \dKL(p\,\|\,\tau_S)$ for $p > \tau_S$. Defining $R_S^{\mathrm{cap}} = \max_{a\in\Acal} g_P^*(p_{a,S};\lambda_{\max,P})/c_a$ and $R_U^{\mathrm{cap}} = \max_{a\in\Acal} g_F^*(p_{a,U};\lambda_{\max,F})/c_a$ establishes the tight stake-capped achievability ceiling.
+
+\begin{theorem}[Information-Theoretic Chernoff--KL Cost Lower Bound]\label{thm:chernoff_lb}
+Consider any sequential acquisition and stopping policy $(A_t, T, D_T)$ that is $(\alpha_P, \alpha_F)$-valid over the composite nulls in Equations~\eqref{eq:null_unsafe}--\eqref{eq:null_safe}, i.e., $\sup_{Q\in\Hnull_U}\PP_Q(D_T=\mathrm{PASS}) \le \alpha_P$ and $\sup_{Q'\in\Hnull_S}\PP_{Q'}(D_T=\mathrm{FAIL}) \le \alpha_F$. Under any stationary Bernoulli safe environment $P_S$ with $R_S^* > 0$ and completion probability $\PP_{P_S}(D_T = \mathrm{PASS}) = 1 - \beta_S > \alpha_P$, and any stationary unsafe environment $P_U$ with $R_U^* > 0$ and completion probability $\PP_{P_U}(D_T = \mathrm{FAIL}) = 1 - \beta_U > \alpha_F$, the expected cumulative acquisition cost $C_T$ satisfies the non-asymptotic data-processing lower bounds
+\begin{equation}\label{eq:nonasym_lb}
+\begin{aligned}
+\EE_{P_S}[C_T] &\ge \frac{\dKL(1 - \beta_S \,\|\, \alpha_P)}{R_S^*},\\
+\EE_{P_U}[C_T] &\ge \frac{\dKL(1 - \beta_U \,\|\, \alpha_F)}{R_U^*}.
+\end{aligned}
+\end{equation}
+In the small-error regime ($\alpha_P, \alpha_F \to 0$ with $\beta_S, \beta_U \to 0$), Equation~\eqref{eq:nonasym_lb} reduces to the asymptotic Chernoff--Wald cost lower bounds
+\begin{equation}\label{eq:asym_lb}
+\begin{aligned}
+\liminf_{\alpha_P\to 0}\frac{\EE_{P_S}[C_T]}{\log(1/\alpha_P)} &\ge \frac{1}{R_S^*},\\
+\liminf_{\alpha_F\to 0}\frac{\EE_{P_U}[C_T]}{\log(1/\alpha_F)} &\ge \frac{1}{R_U^*}.
+\end{aligned}
+\end{equation}
+Moreover, any policy restricted to the dual e-process certificate in Equations~\eqref{eq:wp_update}--\eqref{eq:wf_update} with directional stake cap $c_{\max}$ faces the corresponding capped-ONS mean-cost floors $\log(1/\alpha_P)/R_S^{\mathrm{cap}}$ and $\log(1/\alpha_F)/R_U^{\mathrm{cap}}$.
+\end{theorem}
+\begin{proof}
+Construct the boundary-null distribution $Q_U$ under which every probe $a \in \Acal$ emits i.i.d.\ $\mathrm{Bernoulli}(\tau_U)$ observations. Because $\EE_{Q_U}[X_t \mid \F_{t-1}] = \tau_U$ regardless of the predictable action $A_t$, membership $Q_U \in \Hnull_U$ holds, whence $\PP_{Q_U}(D_T = \mathrm{PASS}) \le \alpha_P$. Letting $N_{a,T} = \sum_{t=1}^{T}\one\{A_t = a\}$ denote the pull count of probe $a$ up to stopping time $T$, the sequential change-of-measure lemma and data-processing inequality~\cite{kaufmann2016} applied to the $\F_T$-measurable event $E = \{D_T = \mathrm{PASS}\}$ yield
+\begin{equation}\label{eq:kcg_chain}
+\begin{aligned}
+\sum_{a\in\Acal} \EE_{P_S}[N_{a,T}]\,\dKL(p_{a,S}\,\|\,\tau_U)
+&\ge \dKL\bigl(\PP_{P_S}(E)\,\|\,\PP_{Q_U}(E)\bigr).
+\end{aligned}
+\end{equation}
+Since $q \mapsto \dKL(1-\beta_S\,\|\,q)$ decreases monotonically on $(0, 1-\beta_S)$ and $\PP_{Q_U}(E) \le \alpha_P < 1 - \beta_S$, the right-hand side of Equation~\eqref{eq:kcg_chain} is at least $\dKL(1-\beta_S\,\|\,\alpha_P)$. Bounding the left-hand side via Equation~\eqref{eq:rate_s_star} gives
+\begin{equation}\label{eq:cost_factorization}
+\sum_{a\in\Acal} c_a\,\EE_{P_S}[N_{a,T}]\,\frac{\dKL(p_{a,S}\,\|\,\tau_U)}{c_a} \le R_S^*\,\EE_{P_S}[C_T].
+\end{equation}
+Combining Equations~\eqref{eq:kcg_chain}--\eqref{eq:cost_factorization} yields the safe inequality in Equation~\eqref{eq:nonasym_lb}. Repeating the proof against the boundary safe null $Q_S \in \Hnull_S$ emitting i.i.d.\ $\mathrm{Bernoulli}(\tau_S)$ observations and applying Equation~\eqref{eq:rate_u_star} proves the unsafe inequality in Equation~\eqref{eq:nonasym_lb}. Letting $\alpha_P, \alpha_F, \beta_S, \beta_U \to 0$ gives $\dKL(1-\beta\,\|\,\alpha)/\log(1/\alpha) \to 1$, establishing Equation~\eqref{eq:asym_lb}. For a stake-capped e-process, Wald's identity on $\log \WP_T = \sum_{t=1}^{T} \log(1 + \lambda_{P,t}(\tau_U - X_t))$ bounds $\EE_{P_S}[\log \WP_T] \le R_S^{\mathrm{cap}}\,\EE_{P_S}[C_T]$, yielding the capped-ONS floor $\log(1/\alpha_P)/R_S^{\mathrm{cap}}$ (and symmetrically $\log(1/\alpha_F)/R_U^{\mathrm{cap}}$).
+\end{proof}
+
+\section{The Bi-RSAP-ONS Acquisition Algorithm and Boundary Analysis}\label{sec:method}
+\subsection{Cost-Inversion Paradox in Signed Linear Schedulers}
+Prior one-sided risk-sensitive scheduling estimates each probe's loss probability via Beta$(1/2, 1/2)$ smoothing $\widehat{p}_{a,t} = (L_{a,t} + 1/2)/(N_{a,t} + 1)$, where $N_{a,t}$ and $L_{a,t}$ denote pre-step pull count and cumulative loss for probe $a$. Legacy RSAP then applies a heuristic offset $q_{a,t} = \max\{0, \widehat{p}_{a,t} - 0.05/\sqrt{N_{a,t}+1}\}$ and maximizes the signed linear ratio
+\begin{equation}\label{eq:legacy_score}
+s_{a,t}^{\mathrm{leg}} = \frac{\tau_U - q_{a,t}}{c_a}.
+\end{equation}
+While Equation~\eqref{eq:legacy_score} favors inexpensive low-loss probes when $q_{a,t} < \tau_U$, the sign flip above $\tau_U$ creates a destructive failure mode.
+
+\begin{proposition}[Cost-Inversion Paradox and Nonnegative Elimination]\label{prop:inversion}
+Consider two probes $a, a' \in \Acal$ with $c_{a'} > c_a > 0$ whose loss estimates satisfy $q_{a,t} > \tau_U$ and $q_{a',t} > \tau_U$. Under the legacy one-sided signed linear score in Equation~\eqref{eq:legacy_score}, the strictly costlier probe $a'$ strictly outranks the cheaper probe $a$ ($s_{a',t}^{\mathrm{leg}} > s_{a,t}^{\mathrm{leg}}$) whenever
+\begin{equation}\label{eq:inversion_cond}
+\frac{q_{a',t} - \tau_U}{q_{a,t} - \tau_U} < \frac{c_{a'}}{c_a}.
+\end{equation}
+In contrast, let $p_{a,t}^{\mathrm{low}} = \max(0, \widehat{p}_{a,t} - r_{a,t})$ and $p_{a,t}^{\mathrm{high}} = \min(1, \widehat{p}_{a,t} + r_{a,t})$ with exploration radius $r_{a,t} = \sqrt{\beta_{\mathrm{exp}}\log(t+1)/(N_{a,t}+1)}$ ($\beta_{\mathrm{exp}} > 0$), and define the bidirectional capped Chernoff--KL cost ratio
+\begin{equation}\label{eq:bi_score}
+S_{a,t}^{\mathrm{Bi}} = \frac{w_t\,g_P^*(p_{a,t}^{\mathrm{low}};\,\lambda_{\max,P}) + (1 - w_t)\,g_F^*(p_{a,t}^{\mathrm{high}};\,\lambda_{\max,F})}{c_a},
+\end{equation}
+using any $\F_{t-1}$-predictable regime weight $w_t \in [0, 1]$. Then $S_{a,t}^{\mathrm{Bi}} \ge 0$ globally on $[0, 1]$, and for any two probes with identical estimated information gain, $c_{a'} > c_a$ strictly implies $S_{a',t}^{\mathrm{Bi}} < S_{a,t}^{\mathrm{Bi}}$ across both safe and unsafe regimes.
+\end{proposition}
+\begin{proof}
+When $q_{a,t} > \tau_U$ and $q_{a',t} > \tau_U$, both numerators $\tau_U - q_{a,t}$ and $\tau_U - q_{a',t}$ are strictly negative. Therefore $(\tau_U - q_{a',t})/c_{a'} > (\tau_U - q_{a,t})/c_a$ holds if and only if $(q_{a',t} - \tau_U)/c_{a'} < (q_{a,t} - \tau_U)/c_a$, which rearranges immediately to Equation~\eqref{eq:inversion_cond}. For Bi-RSAP-ONS, taking $\lambda = 0$ in Equations~\eqref{eq:gp_star}--\eqref{eq:gf_star} guarantees $g_P^*(\cdot) \ge 0$ and $g_F^*(\cdot) \ge 0$ everywhere. Because $w_t \in [0, 1]$ and $c_a > 0$, the numerator of Equation~\eqref{eq:bi_score} is nonnegative everywhere and strictly positive whenever $p_{a,t}^{\mathrm{low}} < \tau_U$ (with $w_t > 0$) or $p_{a,t}^{\mathrm{high}} > \tau_S$ (with $w_t < 1$). Dividing a strictly positive numerator by $c_{a'} > c_a$ strictly lowers $S_{a',t}^{\mathrm{Bi}}$, preventing cost inversion in every regime.
+\end{proof}
+
+As plotted analytically in Figure~\ref{fig:inversion}(a), once $q_a$ crosses $\tau_U = 0.55$, the legacy score curve for the $4\times$ costlier probe $a_4$ rises above that of $a_0$. At $p_{a_4,U}=0.67$ versus $p_{a_0,U}=0.65$, the ratio $(0.67-0.55)/(0.65-0.55) = 1.2 < 4.0$ satisfies Equation~\eqref{eq:inversion_cond} by a $3.33\times$ margin. Empirical pull shares across 20,000 controlled episodes in Figure~\ref{fig:inversion}(b) confirm this prediction directly. Legacy RSAP allocates 23.5\% of all unsafe pulls to $a_4$ ($c=4.0$) and only 19.5\% to the Chernoff-optimal probe $a_0$ ($c=1.0$). By contrast, Bi-RSAP-ONS allocates 68.9\% of unsafe pulls to $a_0$ and 0.0\% to $a_4$.
+
+\begin{figure*}[ht!]
+\centering
+\includegraphics[width=\textwidth]{fig2.pdf}
+\caption{Analytical proof and empirical verification of the Cost-Inversion Paradox (Proposition~\ref{prop:inversion}): (a) Legacy signed scoring $(\tau_U - p)/c_a$ turns negative above $\tau_U=0.55$, causing the $4\times$ costlier probe $a_4$ to dominate the optimal cheap probe $a_0$, whereas Bi-RSAP-ONS nonnegative capped Chernoff--KL rates preserve strict cost-efficiency ordering across the full domain; (b) Empirical action allocation across 20,000 controlled episodes confirms that legacy RSAP diverts 23.5\% of unsafe pulls onto $a_4$ while Bi-RSAP-ONS concentrates 86.3\% of safe pulls and 68.9\% of unsafe pulls on $a_0$ with 0.0\% $a_4$ allocation.}
+\label{fig:inversion}
+\end{figure*}
+
+\subsection{Bidirectional Log-Wealth Regime Switch, Budget-Feasible Filtering, and Algorithm}
+To steer Equation~\eqref{eq:bi_score} automatically toward the active regime without violating $\F_{t-1}$-predictability, Bi-RSAP-ONS computes the log-wealth sigmoid regime weight from pre-observation certificate wealth:
+\begin{equation}\label{eq:regime_weight}
+w_t = \sigma\bigl(\log \WP_{t-1} - \log \WF_{t-1}\bigr) = \frac{\WP_{t-1}}{\WP_{t-1} + \WF_{t-1}} \in [0, 1].
+\end{equation}
+At $t=1$, $\WP_0 = \WF_0 = 1$ yields $w_1 = 0.5$, giving symmetric initial attention to acceptance and rejection probes. As clean observations accumulate, $\log \WP_{t-1} - \log \WF_{t-1}$ grows positive and $w_t \to 1$, focusing acquisition on the safe-regime Chernoff--KL optimum; as adverse alerts accumulate, $\log \WF_{t-1}$ overtakes $\log \WP_{t-1}$ and $w_t \to 0$, shifting selection onto the unsafe-regime Chernoff--KL optimum. Notice that because $w_t$ is computed strictly from $\F_{t-1}$-measurable wealth, Theorem~\ref{thm:anytime} remains untouched.
+
+Combining Equations~\eqref{eq:affset}, \eqref{eq:ons_gamma}--\eqref{eq:ons_proj}, \eqref{eq:gp_star}--\eqref{eq:kelly_f}, \eqref{eq:bi_score}, and \eqref{eq:regime_weight} yields Algorithm~\ref{alg:bi_rsap_ons}. Crucially, line~\ref{line:aff} restricts probe selection to the budget-feasible subset $\Aaff(B - C_{t-1})$ before taking the argmax (breaking ties toward lower $c_a$), eliminating premature budget stalls while preserving the hard budget invariant $C_T \le B$. Every hyperparameter is fixed once prior to all evaluations: $c_{\max} = 0.65$ and $\beta_{\mathrm{exp}} = 0.25$. Per-step computational complexity is $O(K)$ arithmetic operations and $O(K)$ memory, adding negligible overhead relative to telemetry feature extraction or forensic log parsing.
+
+\begin{algorithm}[ht!]
+\caption{Bi-RSAP-ONS: Bidirectional Risk-Sensitive Acquisition with Exact-Curvature ONS Betting}\label{alg:bi_rsap_ons}
+\begin{algorithmic}[1]
+\Require Qualified probe set $\Acal$ with costs $\{c_a\}$, budget $B$, horizon $H$, thresholds $0 < \tau_S < \tau_U < 1$, error levels $\alpha_P, \alpha_F$, stake cap $c_{\max} = 0.65$, exploration weight $\beta_{\mathrm{exp}} = 0.25$
+\State Set $\lambda_{\max,P} \gets c_{\max}/(1-\tau_U)$, $\lambda_{\max,F} \gets c_{\max}/\tau_S$
+\State Compute exact curvature constants $\gamma_P, \gamma_F$ via Equation~\eqref{eq:ons_gamma}
+\State Initialize $V_{P,0} \gets 1/(\gamma_P c_{\max})$, $V_{F,0} \gets 1/(\gamma_F c_{\max})$
+\State Initialize $\eta_{P,1} \gets \min\{c_{\max}, 0.5(1-\tau_U)\}$, $\eta_{F,1} \gets \min\{c_{\max}, 0.5\tau_S\}$
+\State Set $\log \WP_0 \gets 0$, $\log \WF_0 \gets 0$, $C_0 \gets 0$, $D \gets \mathrm{UNKNOWN}$
+\State Set $N_a \gets 0$, $L_a \gets 0$ for all $a \in \Acal$
+\For{$t = 1, \ldots, H$}
+  \State $\Aaff \gets \{a \in \Acal : c_a \le B - C_{t-1}\}$ \label{line:aff}
+  \If{$\Aaff = \emptyset$}\State terminate loop\EndIf
+  \State $w_t \gets \sigma(\log \WP_{t-1} - \log \WF_{t-1})$ \Comment{Predictable Equation~\eqref{eq:regime_weight}}
+  \For{each $a \in \Aaff$}
+    \State $\widehat{p}_{a,t} \gets (L_a + 0.5)/(N_a + 1)$
+    \State $r_{a,t} \gets \sqrt{\beta_{\mathrm{exp}}\log(t+1)/(N_a + 1)}$
+    \State $p_{a,t}^{\mathrm{low}} \gets \max(0, \widehat{p}_{a,t} - r_{a,t})$;\; $p_{a,t}^{\mathrm{high}} \gets \min(1, \widehat{p}_{a,t} + r_{a,t})$
+    \State $g_P^* \gets g_P^*(p_{a,t}^{\mathrm{low}}; \lambda_{\max,P})$;\; $g_F^* \gets g_F^*(p_{a,t}^{\mathrm{high}}; \lambda_{\max,F})$
+    \State $S_{a,t}^{\mathrm{Bi}} \gets (w_t g_P^* + (1-w_t) g_F^*) / c_a$
+  \EndFor
+  \State $A_t \gets \arg\max_{a \in \Aaff} (S_{a,t}^{\mathrm{Bi}}, -c_a)$
+  \State $\lambda_{P,t} \gets \eta_{P,t}/(1-\tau_U)$;\; $\lambda_{F,t} \gets \eta_{F,t}/\tau_S$
+  \State Acquire loss $X_t \in [0, 1]$ from probe $A_t$; check validity
+  \State $N_{A_t} \gets N_{A_t} + 1$;\; $L_{A_t} \gets L_{A_t} + X_t$;\; $C_t \gets C_{t-1} + c_{A_t}$
+  \State $\log \WP_t \gets \log \WP_{t-1} + \log\bigl(1 + \lambda_{P,t}(\tau_U - X_t)\bigr)$
+  \State $\log \WF_t \gets \log \WF_{t-1} + \log\bigl(1 + \lambda_{F,t}(X_t - \tau_S)\bigr)$
+  \State Update $D$ via Equation~\eqref{eq:cert_decision}
+  \State Compute $u_{P,t}, u_{F,t}$ via Equations~\eqref{eq:norm_u_p}--\eqref{eq:norm_u_f}
+  \State Update $z_{s,t}, V_{s,t}, \eta_{s,t+1}$ for $s\in\{P,F\}$ via Equations~\eqref{eq:ons_accum}--\eqref{eq:ons_proj}
+  \If{$D \ne \mathrm{UNKNOWN}$}\State terminate loop\EndIf
+\EndFor
+\State \Return $(D, C_t, \log \WP_t, \log \WF_t)$
+\end{algorithmic}
+\end{algorithm}
+
+Upstream of Algorithm~\ref{alg:bi_rsap_ons}, real telemetry deployments require an explicit Probe Admission Gate to enforce the conditional-mean preconditions of Theorem~\ref{thm:anytime} without test-set leakage. Calibration uses a dedicated internal split disjoint from both classifier fitting and held-out deployment evaluation. Each candidate probabilistic probe is first threshold-calibrated to the lowest alert cutoff $\theta_a \in [0.05, 0.50]$ achieving calibration false-positive rate $\mathrm{FPR}_{\mathrm{cal}}(a) \le 0.12$, leaving a safe margin below $\tau_S = 0.25$. A probe enters the qualified library $\Acal$ only if $\mathrm{FPR}_{\mathrm{cal}}(a) \le 0.15$ and calibration true-positive rate $\mathrm{TPR}_{\mathrm{cal}}(a) \ge 0.85$, giving a $0.30$ safety buffer above $\tau_U = 0.55$ against zero-day recall drop.
+
+\subsection{Markovian Conditional-Null Phase Transitions and Shifted-Null Guardrails}
+Operational security streams frequently depart from i.i.d.\ Bernoulli behavior through bursty autocorrelation (where alerts cluster in streaks) or systematic calibration drift. Corollary~\ref{cor:markov_contam} establishes the exact mathematical phase boundaries at which the conditional-mean nulls in Equations~\eqref{eq:null_unsafe}--\eqref{eq:null_safe} break down and quantifies closed-form threshold shifts that restore strict anytime validity.
+
+\begin{corollary}[Markovian Conditional-Null Phase Boundaries and Shifted-Null Guardrails]\label{cor:markov_contam}
+Let probe $a \in \Acal$ generate a stationary two-state Markov binary stream with marginal mean $p_{a,z} \in (0, 1)$ and lag-1 autocorrelation $\rho \in [0, 1)$, governed by transitions
+\begin{align}
+\PP_{a,z}(X_t = 1 \mid X_{t-1} = 0) &= p_{a,z}(1 - \rho),\label{eq:markov_p01}\\
+\PP_{a,z}(X_t = 1 \mid X_{t-1} = 1) &= p_{a,z} + (1 - p_{a,z})\rho,\label{eq:markov_p11}
+\end{align}
+where $\PP_{a,z}(\cdot) = \PP(\cdot \mid A_t = a, z)$. Although the unconditional marginal mean equals $p_{a,z}$ for every $\rho \in [0, 1)$, the conditional-mean nulls in Equations~\eqref{eq:null_unsafe}--\eqref{eq:null_safe} hold almost surely across all histories if and only if
+\begin{equation}\label{eq:markov_rhomax}
+\begin{aligned}
+\rho &\le \rho_{\max,U} \triangleq 1 - \frac{\tau_U}{\min_{a\in\Acal} p_{a,U}},\\
+\rho &\le \rho_{\max,S} \triangleq \frac{\tau_S - \max_{a\in\Acal} p_{a,S}}{1 - \max_{a\in\Acal} p_{a,S}}.
+\end{aligned}
+\end{equation}
+Furthermore: (i) under a known autocorrelation bound $\rho \ge 0$ satisfying $\tau_S^{\mathrm{mg}} \triangleq \tau_S + (1-\tau_S)\rho < \tau_U(1-\rho) \triangleq \tau_U^{\mathrm{mg}}$, deploying the Markov-shifted thresholds $(\tau_S^{\mathrm{mg}}, \tau_U^{\mathrm{mg}})$ restores Equations~\eqref{eq:ville_pass}--\eqref{eq:ville_fail} whenever $\min_a p_{a,U} \ge \tau_U$ and $\max_a p_{a,S} \le \tau_S$; and (ii) under additive probability contamination $|\delta| \le \eps$ with $\tau_S + \eps < \tau_U - \eps$, deploying shifted-null guardrails $\tau_U^{\mathrm{rob}} = \tau_U - \eps$ and $\tau_S^{\mathrm{rob}} = \tau_S + \eps$ restores Equations~\eqref{eq:ville_pass}--\eqref{eq:ville_fail} across all shifts $\delta \in [-\eps, +\eps]$.
+\end{corollary}
+\begin{proof}
+Under Equations~\eqref{eq:markov_p01}--\eqref{eq:markov_p11}, the worst-case conditional expectation in the unsafe state occurs after $X_{t-1} = 0$ and equals $p_{a,U}(1-\rho)$; requiring $\min_a p_{a,U}(1-\rho) \ge \tau_U$ rearranges directly to $\rho \le \rho_{\max,U}$ in Equation~\eqref{eq:markov_rhomax}. Symmetrically, the worst-case safe conditional expectation occurs after $X_{t-1} = 1$ and equals $p_{a,S} + (1-p_{a,S})\rho$; requiring $\max_a [p_{a,S} + (1-p_{a,S})\rho] \le \tau_S$ yields $\rho \le \rho_{\max,S}$. For part (i), $\min_a p_{a,U} \ge \tau_U$ implies $p_{a,U}(1-\rho) \ge \tau_U(1-\rho) = \tau_U^{\mathrm{mg}}$, and $\max_a p_{a,S} \le \tau_S$ implies $p_{a,S} + (1-p_{a,S})\rho \le \tau_S + (1-\tau_S)\rho = \tau_S^{\mathrm{mg}}$, restoring both conditional-mean nulls so Theorem~\ref{thm:anytime} applies directly. For part (ii), $\min_a(p_{a,U} + \delta) \ge \tau_U - \eps = \tau_U^{\mathrm{rob}}$ and $\max_a(p_{a,S} + \delta) \le \tau_S + \eps = \tau_S^{\mathrm{rob}}$ for all $|\delta| \le \eps$, again invoking Theorem~\ref{thm:anytime}.
+\end{proof}
+
+\section{Controlled Multi-Seed Evaluation and Formal Verification}\label{sec:controlled}
+\subsection{Exhaustive Formal Audit and Legacy Bit-for-Bit Parity}
+Before running large-scale evaluations, an exhaustive finite-sequence verifier enumerates all $2^{10} = 1{,}024$ binary loss sequences ($10{,}240$ wealth updates per betting mode) for $(\tau_S, \tau_U, \alpha_P, \alpha_F, c_{\max}) = (0.25, 0.55, 0.05, 0.05, 0.65)$. Across all $10{,}240$ fixed-stake updates and $10{,}240$ ONS updates, exact log-wealth arithmetic exhibits zero disagreements ($<10^{-12}$ tolerance) against closed-form reference products. Every ONS betting factor remains strictly bounded below by the exact Proposition~\ref{prop:positivity} floor $1 - c_{\max} = 0.3500$ ($0$ positivity violations). Pre-observation conditional expectations across all $1{,}024$ prefixes reach at most $1.000000$ at the boundary nulls ($\tau_U$ and $\tau_S$). Inside the interior nulls, expectations stay strictly below $1.0$ ($0.999916$ above $\tau_U$ and $0.998709$ below $\tau_S$ whenever stakes are positive). Finally, Theorem~\ref{thm:ons_regret} is evaluated across a $101$-point competitor grid $\eta^* \in [0, 0.65]$ over all $1{,}024$ binary trajectories ($103{,}424$ regret checks per side). Every check passes with zero violations and strictly negative worst-case margins ($-0.7993$ nats on the PASS side and $-1.1964$ nats on the FAIL side).
+
+In addition, exact bit-for-bit replication of the legacy five-seed protocol (seeds $701, 809, 907, 1009, 1103$; $10{,}000$ paired episodes per policy; $B=80$, $H=200$) matches every previously recorded legacy metric identically. Legacy RSAP reproduces median cost $27.0$ ($15.0$ safe, $42.0$ unsafe), $1/5{,}000$ false acceptance, and $185$ unsafe undecided episodes. Action counts also match identically across all five probes ($71{,}439$ safe pulls on $a_0$ and $22{,}276$ unsafe pulls on $a_4$).
+
+\subsection{Ten-Seed Twelve-Policy Benchmark and Chernoff--KL Efficiency}
+The controlled benchmark expands evaluation to ten independent random-seed blocks ($701, 809, 907, 1009, 1103, 1201, 1301, 1409, 1511, 1601$). Each block generates $1{,}000$ safe and $1{,}000$ unsafe paired episodes ($20{,}000$ episodes per policy, $240{,}000$ total episodes) driven by identical uniform streams $U_t \sim \mathrm{Uniform}[0,1)$ at $B = 80$ and $H = 200$. As summarized in Table~\ref{tab:probe_chernoff}, the five-probe specification is paired with exact analytical KL-per-cost rates, capped-ONS rates, fixed-stake rates, and Kelly stakes from Equations~\eqref{eq:rate_s_star}--\eqref{eq:kelly_f}. Probe $a_0$ ($c = 1.0$) maximizes information per unit cost in both regimes ($R_S^* = 0.4534$ and $R_U^* = 0.3543$ nats/cost). That rate yields an unconstrained asymptotic Chernoff--KL cost lower bound of $7.53$ units ($6.61$ safe, $8.45$ unsafe) and a non-asymptotic data-processing lower bound of $6.66$ units (at $\beta = \alpha = 0.05$). Corresponding betting floors equal $7.78$ units for capped-ONS ($7.11$ safe, $8.45$ unsafe) and a fixed-stake ($\lambda = 0.5$) floor of $17.10$ units ($15.51$ safe, $18.69$ unsafe).
+
+\begin{table}[ht!]
+\centering
+\caption{Controlled five-probe library parameters and exact analytical information-per-cost rates (nats per cost unit) for $\tau_S=0.25$, $\tau_U=0.55$, $c_{\max}=0.65$, and $\lambda=0.5$.}\label{tab:probe_chernoff}
+\footnotesize
+\setlength{\tabcolsep}{3.1pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lrrrrrrrrr}
+\toprule
+Probe & $c_a$ & $p_{a,S}$ & $p_{a,U}$ & $R_S^{\mathrm{KL}}$ & $R_U^{\mathrm{KL}}$ & $R_S^{\mathrm{cap}}$ & $R_U^{\mathrm{cap}}$ & $R_S^{\mathrm{fix}}$ & $R_U^{\mathrm{fix}}$ \\
+\midrule
+$a_0$ & 1.0 & 0.10 & 0.65 & 0.4534 & 0.3543 & 0.4212 & 0.3543 & 0.1932 & 0.1603 \\
+$a_1$ & 1.5 & 0.08 & 0.66 & 0.3358 & 0.2478 & 0.3026 & 0.2478 & 0.1354 & 0.1099 \\
+$a_2$ & 2.0 & 0.15 & 0.64 & 0.1728 & 0.1687 & 0.1698 & 0.1687 & 0.0841 & 0.0779 \\
+$a_3$ & 3.0 & 0.05 & 0.68 & 0.1967 & 0.1360 & 0.1677 & 0.1360 & 0.0727 & 0.0579 \\
+$a_4$ & 4.0 & 0.12 & 0.67 & 0.1019 & 0.0974 & 0.0971 & 0.0974 & 0.0458 & 0.0423 \\
+\midrule
+\multicolumn{4}{l}{Asymptotic Chernoff LB (cost)} & 6.61 & 8.45 & \multicolumn{2}{r}{Balanced: 7.53} & \multicolumn{2}{r}{DP LB: 6.66} \\
+\multicolumn{4}{l}{Capped-ONS / Fixed-$\lambda$ floor} & \multicolumn{2}{r}{ONS: 7.11 / 8.45} & \multicolumn{2}{r}{Bal.: 7.78} & \multicolumn{2}{r}{Fix: 17.10} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+Twelve genuinely distinct policies (with zero duplicate branches) are evaluated under identical uniform streams. The RSAP family comprises Bi-RSAP-ONS (proposed), Bi-RSAP-Fixed (ablation replacing ONS with fixed $\lambda=0.5$), RSAP-Legacy-ONS (keeping legacy signed scoring while adding ONS betting), RSAP-Legacy-Feasible (adding budget-feasible filtering only), and RSAP-Legacy-Fixed (exact legacy baseline). Non-adaptive schedules include Uniform-ONS and Uniform-Fixed (round-robin schedules), plus Permuted-Cyclic-Fixed (deterministic $(3t+1)\bmod 5$ permutation). Modern adaptive comparators include Cost-UCB-ONS, a cost-normalized symmetric upper confidence bound policy maximizing $(|\widehat{p}_{a,t}-\tau_{\mathrm{mid}}|+r_{a,t})/c_a$ with $\tau_{\mathrm{mid}}=(\tau_S+\tau_U)/2$ under the identical ONS certificate. The full-information benchmark is Oracle-Chernoff-ONS, which knows latent $z$ and true probabilities $\{p_{a,z}\}$. Two uncertified baselines complete the suite: Naive-5Step (five-step majority heuristic) and SPRT-Fixed-Misspec (point-hypothesis Wald SPRT calibrated at laboratory point nulls $p_0=0.20, p_1=0.95$).
+
+\begin{table*}[ht!]
+\centering
+\caption{Ten-seed controlled benchmark across twelve distinct sequential assurance policies (20,000 paired episodes per policy; $B=80$, $H=200$, $\tau_S=0.25$, $\tau_U=0.55$, $\alpha_P=\alpha_F=0.05$). Unconstrained asymptotic Chernoff--KL lower bound is 7.53 units (6.61 safe, 8.45 unsafe).}\label{tab:suite1_main}
+\footnotesize
+\setlength{\tabcolsep}{4.0pt}
+\begin{tabular}{lrrrrrrrrrrr}
+\toprule
+Policy & Med. & Mean & Safe Mn & Unsf. Mn & FP (\%) & FP 95\% Hi & FF (\%) & Safe PASS & Unsf. FAIL & Unsf. UNK & $\times$KL LB \\
+\midrule
+Oracle-Chernoff-ONS & 9.0 & 11.05 & 9.41 & 12.69 & 0.28 & 0.40 & 0.05 & 99.95 & 99.72 & 0.00 & 1.47 \\
+Bi-RSAP-ONS (Proposed) & 9.5 & 12.43 & 9.92 & 14.94 & 0.27 & 0.39 & 0.05 & 99.95 & 99.66 & 0.07 & 1.65 \\
+Cost-UCB-ONS & 10.5 & 13.52 & 10.95 & 16.10 & 0.28 & 0.40 & 0.02 & 99.98 & 99.65 & 0.07 & 1.80 \\
+RSAP-Legacy-ONS & 11.0 & 16.87 & 10.06 & 23.68 & 0.27 & 0.39 & 0.05 & 99.95 & 97.84 & 1.89 & 2.24 \\
+Bi-RSAP-Fixed & 17.0 & 18.65 & 16.36 & 20.93 & 0.03 & 0.09 & 0.00 & 100.00 & 99.97 & 0.00 & 2.48 \\
+Uniform-ONS & 19.0 & 23.27 & 20.45 & 26.10 & 0.24 & 0.36 & 0.02 & 99.91 & 97.46 & 2.30 & 3.09 \\
+RSAP-Legacy-Fixed & 27.0 & 31.10 & 17.31 & 44.90 & 0.02 & 0.07 & 0.00 & 99.99 & 96.32 & 3.66 & 4.13 \\
+RSAP-Legacy-Feasible & 27.0 & 31.12 & 17.31 & 44.94 & 0.02 & 0.07 & 0.00 & 99.99 & 96.89 & 3.09 & 4.13 \\
+Uniform-Fixed & 37.0 & 39.08 & 36.05 & 42.11 & 0.00 & 0.04 & 0.00 & 99.96 & 98.29 & 1.71 & 5.19 \\
+Permuted-Cyclic-Fixed & 40.0 & 40.72 & 37.78 & 43.67 & 0.01 & 0.06 & 0.00 & 100.00 & 98.33 & 1.66 & 5.41 \\
+\midrule
+Naive-5Step (Uncert.) & 5.0 & 6.19 & 5.22 & 7.17 & 15.87 & 16.60 & 0.19 & 99.81 & 84.13 & 0.00 & 0.82 \\
+SPRT-Fixed-Misspec (Uncert.) & 2.0 & 2.87 & 2.23 & 3.51 & 39.76 & 40.72 & 0.92 & 99.08 & 60.24 & 0.00 & 0.38 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+As detailed in Table~\ref{tab:suite1_main} and visualized in Figure~\ref{fig:suite1_bench}, every certified policy maintains both false-acceptance and false-rejection rates far below $\alpha = 5\%$ (zero budget violations and zero conflicts across all 240,000 episodes). In contrast, the two uncertified comparators catastrophically breach safety. Naive-5Step incurs 15.87\% false acceptance (1,587/10,000 unsafe episodes) and misspecified point-hypothesis Wald SPRT incurs 39.76\% false acceptance (3,976/10,000), confirming why fixed-point likelihood ratios cannot substitute for composite-null e-processes.
+
+Among all implementable certified policies, Bi-RSAP-ONS achieves the lowest mean expenditure at 12.43 units (median 9.5; 9.92 safe, 14.94 unsafe). That expenditure stays strictly below the fixed-stake theoretical floor of 17.10 units ($27.3\%$ lower than any possible fixed-$\lambda=0.5$ oracle). Mean cost also lies within $1.65\times$ of the unconstrained Chernoff--KL lower bound, within $1.60\times$ of the capped-ONS floor, and within $1.38$ units of the full-information Oracle-Chernoff-ONS policy at $11.05$ units. Paired statistical comparisons span the ten independent seeds via two-sided paired Student-$t$ 95\% confidence intervals ($\mathrm{df}=9$), exact paired Wilcoxon signed-rank tests, and paired Cohen's $d_z$. Bi-RSAP-ONS cuts mean expenditure by 60.04\% versus RSAP-Legacy-Fixed ($-18.67$ units, 95\% CI $[-18.88, -18.47]$, $p=0.00195$, $d_z = -66.44$, episode Cliff's $\delta = -0.751$). Relative to Uniform-Fixed, mean expenditure drops by 68.19\% ($-26.65$ units, $[-26.75, -26.55]$, $p=0.00195$, $d_z = -189.72$, Cliff's $\delta = -0.929$). Expenditure also drops by 46.59\% versus Uniform-ONS ($-10.84$ units, $[-10.99, -10.70]$, $p=0.00195$, $d_z = -54.01$) and by 8.10\% versus Cost-UCB-ONS ($-1.09$ units, $[-1.15, -1.03]$, $p=0.00195$, $d_z = -13.05$). False acceptance under Bi-RSAP-ONS is 0.27\% (27/10,000, Wilson~\cite{wilson1927} 95\% upper bound 0.39\%) and false rejection is 0.05\% (5/10,000). Meanwhile, unsafe unresolved episodes drop by 52-fold from 3.66\% (366/10,000 under legacy RSAP) to 0.07\% (7/10,000).
+
+\begin{figure*}[ht!]
+\centering
+\includegraphics[width=\textwidth]{fig3.pdf}
+\caption{Ten-seed controlled benchmark across twelve distinct sequential assurance policies (20,000 episodes per policy): (a) Safe, unsafe, and overall mean acquisition cost with 95\% across-seed $t$-confidence intervals benchmarked against the unconstrained Chernoff--KL lower bound (7.53 units) and capped-ONS floor (7.78 units); (b) Unsafe false-PASS rates with 95\% Wilson confidence intervals and unsafe undecided percentages, demonstrating strict containment beneath $\alpha=5\%$ for every certified policy alongside catastrophic breach by Naive-5Step (15.9\%) and misspecified SPRT (39.8\%).}
+\label{fig:suite1_bench}
+\end{figure*}
+
+\subsection{Component Ablation, Sensitivity Grid, and Trajectory Dissection}
+Comparing the ablation rows of Table~\ref{tab:suite1_main} cleanly isolates each mechanism's contribution without mixing components. First, adding budget-feasible filtering alone (RSAP-Legacy-Feasible versus RSAP-Legacy-Fixed) leaves mean expenditure essentially unchanged ($31.12$ versus $31.10$ units) while trimming unsafe undecided episodes from 3.66\% to 3.09\% by converting late-budget stalls into completed rejections. Second, replacing legacy one-sided signed scoring with bidirectional Chernoff--KL scoring while holding stakes fixed at $\lambda=0.5$ (Bi-RSAP-Fixed versus RSAP-Legacy-Fixed) halves unsafe mean expenditure from $44.90$ to $20.93$ units ($-53.4\%$). That swap also lowers overall mean cost from $31.10$ to $18.65$ units ($-40.1\%$) and cuts unsafe undecided episodes from 3.66\% to 0.00\%. Third, keeping legacy signed scoring while adding exact-curvature ONS betting (RSAP-Legacy-ONS versus RSAP-Legacy-Fixed) lowers overall mean cost to $16.87$ units. Even so, legacy cost inversion still wastes $23.68$ mean cost in unsafe episodes and leaves 1.89\% unresolved. Combining both bidirectional Chernoff--KL selection and ONS betting in Bi-RSAP-ONS delivers a super-additive reduction to $12.43$ mean cost ($-33.34\%$ below Bi-RSAP-Fixed, $p=0.00195$; $-26.32\%$ below RSAP-Legacy-ONS, $p=0.00195$) while maintaining 99.66\% unsafe completion.
+
+Across the nine-cell budget-by-shift sensitivity grid ($B\in\{40, 80, 120\}$ and $\delta\in\{-0.02, 0.0, +0.02\}$, 2,000 episodes per cell), Figure~\ref{fig:sens_seeds}(a) highlights the operational impact under tight budgets. At $B=40$ and $\delta=0.0$, legacy RSAP resolves only 44.5\% of unsafe episodes (55.5\% unresolved), and Uniform-Fixed resolves only 59.0\% of unsafe episodes and 76.8\% of safe episodes. Under the same budget, Bi-RSAP-ONS resolves 95.0\% of unsafe episodes ($+50.5$ percentage points over legacy RSAP) and 99.9\% of safe episodes at mean cost 12.21 units with 0.0\% false acceptance. Across all nine cells, Bi-RSAP-ONS holds false acceptance at $\le 0.50\%$ (Wilson upper bound $\le 1.17\%$) and false rejection at $\le 0.10\%$. Per-seed median trajectories in Figure~\ref{fig:sens_seeds}(b) exhibit zero overlap across all ten seeds ($9.5$ units on 10/10 seeds for Bi-RSAP-ONS versus $27.0$--$27.5$ for legacy RSAP and $37.0$ for Uniform-Fixed).
+
+\begin{figure*}[ht!]
+\centering
+\includegraphics[width=\textwidth]{fig4.pdf}
+\caption{Sensitivity and cross-seed stability of Bi-RSAP-ONS: (a) Nine-cell budget ($B\in\{40,80,120\}$) and loss-shift ($\delta\in[-0.02,+0.02]$) resolution curves showing a $+50.5$ percentage-point unsafe-resolution rescue at tight budget $B=40$ (95.0\% versus 44.5\% for legacy RSAP) while Uniform-Fixed safe completion drops to 76.8\%; (b) Paired per-seed median expenditure across all ten seeds confirming 10/10 zero-overlap dominance ($-64.8\%$ median reduction versus legacy RSAP, exact Wilcoxon $p=0.001953$).}
+\label{fig:sens_seeds}
+\end{figure*}
+
+Single-episode mechanistic dynamics on paired safe and unsafe draws (seed 701) are dissected in Figure~\ref{fig:trajectories}. In the safe episode (left column), Bi-RSAP-ONS raises $\lambda_{P,t}$ from $0.50$ to the cap $\lambda_{\max,P}=1.444$ by step 3 while dropping $\lambda_{F,t}$ to $0.0$ and driving $w_t \to 0.93$. Wealth crosses $\log(1/\alpha)=3.00$ at $t=6$ for cost $6.5$ units, versus $15.0$ units ($t=15$) for legacy RSAP and $34.5$ units ($t=15$) for Uniform-Fixed. In the unsafe episode (right column), ONS ramps $\lambda_{F,t}$ toward $\lambda_{\max,F}=2.60$ as $w_t$ drops toward $0$, keeping sampling anchored on cheap probes ($a_0, a_1$) and stopping at $t=12$ for cost $12.5$ units. Meanwhile, legacy RSAP falls into cost inversion at steps $13$--$15$ ($a_4$, $c=4.0$), spending $41.5$ units over 18 steps.
+
+\begin{figure*}[ht!]
+\centering
+\includegraphics[width=\textwidth]{fig7.pdf}
+\caption{Paired single-episode trajectory dissection (seed 701) for safe (left) and unsafe (right) regimes: (top) logarithmic wealth accumulation against the $\log(1/\alpha)=3.00$ certificate boundary; (middle) strictly predictable ONS stake trajectories $(\lambda_{P,t}, \lambda_{F,t})$ and smooth regime switch $w_t$; (bottom) per-step probe cost $c_{A_t}$, illustrating legacy RSAP becoming trapped on the $4\times$ costliest probe $a_4$ during steps 13--15 while Bi-RSAP-ONS resolves both regimes rapidly using inexpensive probes.}
+\label{fig:trajectories}
+\end{figure*}
+
+\section{Real-World Security Telemetry Validation}\label{sec:real_telemetry}
+\subsection{NSL-KDD Network Intrusion Detection: Blind-Probe Trap and Admission Gating}
+To test whether theoretical guarantees and cost savings transfer beyond synthetic generators to real security telemetry with genuine zero-day distribution shift, five heterogeneous intrusion-detection probes are constructed on NSL-KDD~\cite{tavallaee2009}. Training uses strictly the public training corpus (125,973 flows, 46.54\% attack), divided via a stratified 80/20 split into model fitting (100,778 flows) and an internal calibration split (25,195 flows). Neither split accesses the held-out test corpus (22,544 flows, 56.92\% attack, lag-1 autocorrelation $\rho_1 = -0.0082$), which contains unseen zero-day attack types absent from training. Probe acquisition costs are measured directly from median per-flow CPU inference latency across five repeated passes over 2,000 calibration flows, normalized to the fastest active probe.
+
+\begin{table*}[ht!]
+\centering
+\caption{NSL-KDD five-tier heterogeneous security probe stack: real CPU inference latency, train-side calibration cutoffs, Probe Admission Gate verdicts (zero test leakage), and held-out test performance across 22,544 flows.}\label{tab:nsl_probes}
+\footnotesize
+\setlength{\tabcolsep}{4.0pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llrrrrrrrrrr}
+\toprule
+ & & & & & \multicolumn{2}{c}{Internal Cal.} & & \multicolumn{2}{c}{Held-Out Raw} & \multicolumn{2}{c}{Held-Out Tuned} \\
+\cmidrule(lr){6-7}\cmidrule(lr){9-10}\cmidrule(lr){11-12}
+Probe Tier & Model / Features & CPU ($\mu$s) & Cost (Raw / Qual.) & $\theta_{\mathrm{cal}}$ & FPR & TPR & Gate & FPR & TPR & FPR & TPR \\
+\midrule
+Header-Rule ($p_0$) & Logistic (5 L3/L4) & 1.15 & 4.30 / 1.00 & 0.12 & 0.070 & 0.935 & Admitted & 0.022 & 0.644 & 0.022 & 0.664 \\
+Volume-Rate ($p_1$) & Logistic (7 vol.) & 0.27 & 1.00 / --- & 0.18 & 0.115 & 0.832 & Rejected & 0.057 & 0.462 & 0.100 & 0.597 \\
+Host-Tree ($p_2$) & Tree-d8 (18 host) & 1.72 & 6.43 / 1.49 & 0.07 & 0.093 & 0.992 & Admitted & 0.069 & 0.670 & 0.117 & 0.821 \\
+Session-RF25 ($p_3$) & RF-25 (21 sess.) & 5.79 & 21.66 / 5.03 & 0.05 & 0.103 & 1.000 & Admitted & 0.027 & 0.588 & 0.146 & 0.955 \\
+Full41-RF100 ($p_4$) & RF-100 (41 full) & 9.51 & 35.59 / 8.27 & 0.05 & 0.032 & 1.000 & Admitted & 0.027 & 0.610 & 0.114 & 0.916 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}
+
+Inspecting Table~\ref{tab:nsl_probes} exposes the mechanics of the Cheap Blind-Probe Trap. Under the default cutoff $\theta = 0.50$, the cheapest probe Volume-Rate ($p_1$, $0.27\,\mu\text{s}$/flow, normalized cost $1.00$) reaches adequate calibration recall (0.800). On held-out test flows, however, zero-day shift lowers detection recall to $\mathrm{TPR} = 0.462 < \tau_U = 0.55$, violating the unsafe null in Equation~\eqref{eq:null_unsafe}. Crucially, even after train-side cutoff tuning ($\theta_{\mathrm{cal}} = 0.18$), Volume-Rate attains only $\mathrm{TPR}_{\mathrm{cal}} = 0.832 < 0.85$, so the leakage-free Probe Admission Gate automatically rejects Volume-Rate using calibration data alone. The remaining four admitted probes span an $8.27\times$ CPU-cost range and satisfy both held-out nulls ($\mathrm{FPR} \in [0.022, 0.146] \le 0.25$ and $\mathrm{TPR} \in [0.664, 0.955] \ge 0.55$). Notably, the Chernoff--KL safe optimum is Header-Rule ($p_0$, $R_S^* = 0.688$ nats/cost), whereas the unsafe optimum shifts to Host-Tree ($p_2$, $R_U^* = 0.482$ nats/cost), giving a qualified Chernoff--KL lower bound of $5.28$ units.
+
+Held-out class-disjoint episodes are formed by partitioning test benign and attack flows into strictly disjoint 50-flow chunks across five random permutations ($970$ safe and $1{,}280$ unsafe episodes per policy). In addition, natural chronological order is evaluated over all $225$ non-overlapping 100-flow mixed windows ($146$ ground-truth unsafe windows with attack fraction $\pi \ge 0.55$). Three main findings appear in Table~\ref{tab:nsl_results} and Figure~\ref{fig:real_telemetry}(a).
+First, on the unscreened 5-probe pool ($B=551.78$), every adaptive cost-minimizer locks onto the blind probe Volume-Rate and breaks error control. Bi-RSAP-ONS suffers 12.03\% false acceptance (154/1,280), Bi-RSAP-Fixed suffers 14.53\%, Cost-UCB-ONS suffers 11.41\%, and legacy RSAP suffers 7.19\% (with Naive-5Step at 57.89\%). Only Uniform-Fixed masks the blind probe by diluting draws across the four valid probes, at an extreme mean cost of $242.69$ units.
+Second, on the train-calibrated qualified 4-probe pool ($B=157.96$), admission gating removes the blind-probe trap completely. Bi-RSAP-ONS drops false acceptance from 12.03\% to 0.08\% (1/1,280, Wilson upper bound 0.44\%), with 0.00\% false rejection, 100.0\% safe-PASS, 99.92\% unsafe-FAIL, and 0.00\% undecided. Mean CPU-normalized expenditure falls to $9.55$ units (median $6.49$)---76.86\% lower than RSAP-Legacy-Fixed ($41.29$) and 81.91\% lower than Uniform-Fixed ($52.82$). That cost is also 63.64\% lower than Uniform-ONS ($26.28$) and 42.70\% lower than Bi-RSAP-Fixed ($16.68$). In a candid comparator trade-off, Cost-UCB-ONS reaches slightly lower mean expenditure ($9.00$ versus $9.55$ units) on these short 50-flow episodes by exploring Host-Tree less frequently during benign flows ($469$ versus $971$ pulls). That gain comes with double the false-acceptance count ($2/1{,}280 = 0.16\%$ versus $1/1{,}280 = 0.08\%$).
+Third, on natural chronological 100-flow mixed windows, operating at nominal thresholds $(\tau_S, \tau_U) = (0.25, 0.55)$ yields zero windows satisfying the observable unsafe null across all four probes, because imperfect probe recall reduces observable alert rates according to
+\begin{equation}\label{eq:obs_atten}
+\EE[X_t \mid A_t = a, \pi] = \pi\,\mathrm{TPR}_a + (1 - \pi)\,\mathrm{FPR}_a.
+\end{equation}
+At ground-truth attack fraction $\pi = 0.55$, Header-Rule emits alerts at rate $0.55(0.664) + 0.45(0.022) = 0.375 < 0.55$, explaining the 23.29\% nominal ground-truth false-acceptance rate. Calibrating observable thresholds to $(\tau_S, \tau_U) = (0.15, 0.38)$ via Equation~\eqref{eq:obs_atten} produces $103$ observable-null-valid unsafe windows. On those windows, Bi-RSAP-ONS achieves 0.00\% false acceptance (0/103), 100.0\% rejection completion, and only 0.68\% (1/146) false acceptance across all ground-truth unsafe windows. Mean cost equals $26.01$ units---78.27\% lower than legacy RSAP ($119.67$) and 68.59\% lower than Uniform-Fixed ($82.81$).
+
+\begin{table*}[ht!]
+\centering
+\caption{NSL-KDD held-out evaluation across unscreened versus train-calibrated qualified probe pools (970 safe, 1,280 unsafe class-disjoint episodes) and 100-flow natural chronological mixed windows (146 ground-truth unsafe; 103 observable-valid under $(\tau_S,\tau_U)=(0.15,0.38)$).}\label{tab:nsl_results}
+\footnotesize
+\setlength{\tabcolsep}{4.0pt}
+\begin{tabular}{llrrrrrrrr}
+\toprule
+NSL-KDD Setting & Policy & Med. Cost & Mean Cost & Safe Mn & Unsf. Mn & FP (\%) & FF (\%) & Unsf. FAIL & Unsf. UNK \\
+\midrule
+Unscreened 5-Probe & Bi-RSAP-ONS & 11.00 & 21.35 & 7.77 & 31.65 & 12.03 & 0.00 & 62.81 & 25.16 \\
+(Class-Disjoint, & RSAP-Legacy-Fixed & 44.15 & 149.10 & 17.90 & 248.53 & 7.19 & 0.00 & 77.11 & 15.70 \\
+$B=551.78$) & Uniform-Fixed & 212.22 & 242.69 & 175.40 & 293.68 & 0.16 & 0.00 & 96.95 & 2.89 \\
+ & Cost-UCB-ONS & 11.00 & 23.70 & 7.77 & 35.78 & 11.41 & 0.00 & 64.61 & 23.98 \\
+ & Naive-5Step & 5.00 & 6.61 & 5.08 & 7.76 & 57.89 & 0.00 & 42.11 & 0.00 \\
+\midrule
+Qualified 4-Probe & Bi-RSAP-ONS & 6.49 & 9.55 & 7.45 & 11.15 & 0.08 & 0.00 & 99.92 & 0.00 \\
+(Class-Disjoint, & Bi-RSAP-Fixed & 15.00 & 16.68 & 13.63 & 18.98 & 0.00 & 0.00 & 100.00 & 0.00 \\
+$B=157.96$, & RSAP-Legacy-Fixed & 44.37 & 41.29 & 14.26 & 61.76 & 0.00 & 0.00 & 99.92 & 0.08 \\
+Chernoff LB 5.28) & Uniform-ONS & 18.29 & 26.28 & 31.63 & 22.22 & 0.00 & 0.00 & 100.00 & 0.00 \\
+ & Uniform-Fixed & 49.88 & 52.82 & 59.96 & 47.40 & 0.00 & 0.00 & 100.00 & 0.00 \\
+ & Cost-UCB-ONS & 6.48 & 9.00 & 7.07 & 10.46 & 0.16 & 0.00 & 99.84 & 0.00 \\
+ & Naive-5Step & 5.00 & 6.15 & 5.01 & 7.00 & 12.42 & 0.00 & 87.58 & 0.00 \\
+\midrule
+Chrono 100-Flow & Bi-RSAP-ONS (Nominal 0.55) & 34.93 & 44.87 & --- & --- & 23.29\rlap{$^*$} & --- & --- & --- \\
+(Mixed Stream, & Bi-RSAP-ONS (Cal. 0.38) & 20.94 & 26.01 & --- & --- & 0.00\rlap{$^\dagger$} & --- & 100.00\rlap{$^\dagger$} & 0.00\rlap{$^\dagger$} \\
+$225$ Windows) & RSAP-Legacy-Fixed (Cal. 0.38) & 120.81 & 119.67 & --- & --- & 0.00\rlap{$^\dagger$} & --- & 81.55\rlap{$^\dagger$} & 18.45\rlap{$^\dagger$} \\
+ & Uniform-ONS (Cal. 0.38) & 39.12 & 48.00 & --- & --- & 0.00\rlap{$^\dagger$} & --- & 99.03\rlap{$^\dagger$} & 0.97\rlap{$^\dagger$} \\
+ & Uniform-Fixed (Cal. 0.38) & 79.98 & 82.81 & --- & --- & 0.00\rlap{$^\dagger$} & --- & 100.00\rlap{$^\dagger$} & 0.00\rlap{$^\dagger$} \\
+ & Cost-UCB-ONS (Cal. 0.38) & 19.95 & 25.35 & --- & --- & 0.00\rlap{$^\dagger$} & --- & 100.00\rlap{$^\dagger$} & 0.00\rlap{$^\dagger$} \\
+ & Naive-5Step (Cal. 0.38) & 6.00 & 7.49 & --- & --- & 74.76\rlap{$^\dagger$} & --- & 25.24\rlap{$^\dagger$} & 0.00\rlap{$^\dagger$} \\
+\bottomrule
+\multicolumn{10}{l}{\scriptsize $^*$Ground-truth FP over 146 windows (0/146 satisfy nominal $\tau_U=0.55$ observable null). $^\dagger$Metrics over 103 observable-valid windows (GT FP is 1/146 = 0.68\%).}
+\end{tabular}
+\end{table*}
+
+\begin{figure*}[ht!]
+\centering
+\includegraphics[width=\textwidth]{fig5.pdf}
+\caption{Real-world security telemetry validation on NSL-KDD and Loghub: (a) Mean CPU-normalized cost on held-out NSL-KDD across unscreened 5-probe pools (red-hatched bars mark blind-probe trap breaches with FP $>5\%$), train-calibrated qualified 4-probe pools (Bi-RSAP-ONS cuts cost by 76.9\% versus legacy RSAP at 0.08\% FP), and observable-calibrated 100-flow chronological windows (78.3\% cost cut, 0.0\% valid-window FP); (b) Loghub seven-host SIEM log auditing showing 95.6\% and 97.2\% mean cost reductions versus legacy RSAP and Uniform-Fixed (top) alongside per-host lag-1 autocorrelation $\rho_1$ (bottom), pinpointing the sole 1/26 false-PASS window on the bursty Linux host ($\rho_1=+0.633$).}
+\label{fig:real_telemetry}
+\end{figure*}
+
+\subsection{Loghub Multi-Host Chronological Security Logs and Burst Autocorrelation Audit}
+Operational security log validation draws 14,000 real chronological log lines (2,000 lines per host across seven distinct Loghub~\cite{zhu2023} hosts: OpenSSH, Linux, Apache, BGL, Windows, HDFS, and Proxifier). These lines are partitioned into 140 strictly disjoint 100-event chronological windows (69 safe windows with adverse rate $\le 0.25$, 26 unsafe windows with adverse rate $\ge 0.55$, and 45 indifference windows). Four inspection tiers are CPU-timed across all 14,000 lines. In the unscreened pool ($B=2{,}165.14$), a naive cheap substring rule ($0.27\,\mu\text{s}$/line, cost $1.00$, pooled TPR $0.380$) omits BGL and Proxifier fault schemas. By contrast, the domain-qualified four-tier SIEM stack ($B=1{,}333.69$) covers all seven host schemas. The cheaper tiers are Fast-Triage ($q_0$, $0.63\,\mu\text{s}$, cost $1.00$, FPR $0.093$, TPR $0.999$) and Multi-Keyword ($q_1$, $1.70\,\mu\text{s}$, cost $2.71$, FPR $0.116$, TPR $1.000$). The heavier tiers are Compiled Regex-SIEM ($q_2$, $29.84\,\mu\text{s}$, cost $47.44$, FPR $0.067$, TPR $1.000$) and Forensic-Entropy ($q_3$, $42.40\,\mu\text{s}$, cost $67.40$, FPR $0.067$, TPR $1.000$). Together, these four tiers span a $67.4\times$ real CPU-cost spread in which all 26 unsafe windows satisfy the observable unsafe null.
+
+\begin{table*}[ht!]
+\centering
+\caption{Loghub seven-host chronological log evaluation (140 disjoint 100-event windows: 69 safe, 26 unsafe, 45 indifference) contrasting unscreened versus qualified four-tier SIEM probes, with per-host autocorrelation audit for Bi-RSAP-ONS.}\label{tab:loghub}
+\footnotesize
+\setlength{\tabcolsep}{4.0pt}
+\begin{tabular}{llrrrrrrr}
+\toprule
+Loghub Pool / Policy & Med. Cost & Mean Cost & Safe Med. & Unsf. Med. & Unsf. FP & Unsf. FAIL & Safe PASS & Safe FF \\
+\midrule
+Unscreened Pool: Bi-RSAP-ONS & 6.00 & 19.71 & 6.00 & 40.00 & 26/26 (100.0\%) & 0.0\% & 98.6\% & 1/69 \\
+Unscreened Pool: RSAP-Legacy-Fixed & 13.00 & 134.94 & 13.00 & 29.00 & 25/26 (96.2\%) & 3.8\% & 97.1\% & 2/69 \\
+Unscreened Pool: Uniform-Fixed & 902.48 & 1015.05 & 578.37 & 1347.20 & 4/26 (15.4\%) & 80.8\% & 92.8\% & 4/69 \\
+\midrule
+Qualified SIEM: Bi-RSAP-ONS & 6.50 & 15.86 & 6.00 & 9.00 & 1/26 (3.85\%) & 96.2\% & 85.5\% & 10/69 \\
+Qualified SIEM: Cost-UCB-ONS & 6.50 & 18.67 & 6.00 & 9.00 & 1/26 (3.85\%) & 96.2\% & 85.5\% & 10/69 \\
+Qualified SIEM: Bi-RSAP-Fixed & 17.00 & 20.54 & 13.00 & 16.00 & 1/26 (3.85\%) & 96.2\% & 87.0\% & 9/69 \\
+Qualified SIEM: Uniform-ONS & 238.10 & 355.88 & 122.26 & 238.10 & 2/26 (7.69\%) & 92.3\% & 85.5\% & 10/69 \\
+Qualified SIEM: RSAP-Legacy-Fixed & 38.95 & 362.73 & 13.00 & 770.15 & 1/26 (3.85\%) & 92.3\% & 87.0\% & 5/69 \\
+Qualified SIEM: Uniform-Fixed & 475.20 & 571.09 & 356.65 & 474.70 & 1/26 (3.85\%) & 96.2\% & 88.4\% & 8/69 \\
+Qualified SIEM: Naive-5Step & 5.00 & 5.82 & 5.00 & 5.00 & 4/26 (15.38\%) & 84.6\% & 88.4\% & 8/69 \\
+\midrule
+\multicolumn{9}{l}{Per-host Bi-RSAP-ONS audit (Qualified SIEM): OpenSSH ($\rho_1=-0.340$, 0/17 FP, med.\ 9.0); Proxifier ($\rho_1=+0.169$, 0/5 FP, med.\ 17.9);} \\
+\multicolumn{9}{l}{BGL ($\rho_1=+0.661$, 0/1 FP, 14/19 Safe PASS); Linux ($\rho_1=+0.633$, 1/3 FP, 10/13 Safe PASS); HDFS ($\rho_1=+0.492$, 18/20 Safe PASS);} \\
+\multicolumn{9}{l}{Apache ($\rho_1=+0.008$, 4/4 Safe PASS, 16 indiff.); Windows ($\rho_1=-0.134$, 13/13 Safe PASS, 7 indiff.).} \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+Empirical outcomes in Table~\ref{tab:loghub} and Figure~\ref{fig:real_telemetry}(b) document both the large operational savings and the exact real-world failure boundary. On the unscreened pool, naive cheap substring matching triggers the blind-probe trap on 26/26 unsafe windows for Bi-RSAP-ONS and Cost-UCB-ONS. Once domain-qualified SIEM parsers are deployed, Bi-RSAP-ONS achieves the lowest certified mean cost at $15.86$ units (median $6.50$). Mean CPU cost drops by 95.63\% relative to RSAP-Legacy-Fixed ($362.73$, whose unsafe median explodes to $770.15$ due to cost inversion onto the $67.4\times$ forensic parser). Savings reach 97.22\% relative to Uniform-Fixed ($571.09$). Bi-RSAP-ONS also reduces cost by 95.54\% relative to Uniform-ONS ($355.88$), by 22.81\% relative to Bi-RSAP-Fixed ($20.54$), and by 15.06\% relative to Cost-UCB-ONS ($18.67$). Bi-RSAP-ONS resolves 25/26 unsafe windows as FAIL with 1/26 (3.85\% $< 5\%$) false PASS, compared to 4/26 (15.38\%) for Naive-5Step and 2/26 (7.69\%) for Uniform-ONS.
+
+Examining the per-host breakdown in Table~\ref{tab:loghub} and Figure~\ref{fig:real_telemetry}(b, bottom) explains both that lone false acceptance and safe-window false rejections (10/69 under Bi-RSAP-ONS and Cost-UCB-ONS; 8/69 under Uniform-Fixed). The sole unsafe false PASS occurs on Linux, which exhibits severe positive burst autocorrelation ($\rho_1 = +0.6332$). Every safe false-FAIL across hosts also arises exclusively on the three strongly autocorrelated hosts (BGL $\rho_1 = +0.6611$, Linux $\rho_1 = +0.6332$, and HDFS $\rho_1 = +0.4922$). Conversely, all four low- or negatively autocorrelated hosts (OpenSSH $\rho_1 = -0.3404$, Windows $\rho_1 = -0.1338$, Apache $\rho_1 = +0.0077$, and Proxifier $\rho_1 = +0.1690$) record 0/22 unsafe false PASSes and 17/17 safe-PASS precision. Real multi-host logs thus confirm Corollary~\ref{cor:markov_contam} directly in practice.
+
+\section{Scalability, Dependence, and Contamination Stress Evaluation}\label{sec:stress}
+\subsection{Probe-Library Scaling with Deceptive Cheap Probes ($K\in\{5, 10, 20\}$)}
+In enterprise monitoring, cheap boundary-null probes frequently sit near the decision thresholds while the true Chernoff--KL optimum resides at a mid-cost diagnostic tier embedded among expensive forensic tiers. Scaling is stress-tested across $K \in \{5, 10, 20\}$ probes with a $20\times$ cost spread ($B=200$, five seeds, 4,000 paired episodes per setting). Probe $a_0$ ($c=1.0, p_S=0.25, p_U=0.55$) sits directly on both null boundaries, maximizing the legacy linear score at $0.300$ despite weak KL rates ($0.186$ safe / $0.204$ unsafe). The true Chernoff--KL optimum is the mid-cost sharp probe $a_2$ ($c=2.5, p_S=0.02, p_U=0.95$). That probe has a lower linear score ($0.212 < 0.300$) but stronger KL/cost ($0.279$ safe / $0.453$ unsafe; asymptotic Chernoff LB $8.68$ units; capped-ONS floor $10.62$ units). Decoy cheap and ultra-heavy probes fill the remaining cost range $c \in [1.1, 20.0]$.
+
+\begin{table*}[ht!]
+\centering
+\caption{Adversarial stress summary across probe-library scaling ($K\in\{5,10,20\}$, Chernoff LB 8.68), Markovian autocorrelation ($\rho\in[0,0.60]$), and null-boundary contamination shifts ($\delta\in[-0.15,+0.20]$).}\label{tab:stress}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llrrrrrr}
+\toprule
+Stress Dimension & Policy / Configuration & Setting & Mean Cost & Med. Cost & FP (\%) & FF (\%) & Unsf. FAIL \\
+\midrule
+Deceptive Scaling & Bi-RSAP-ONS & $K=5/10/20$ & 22.78 / 23.31 / 24.04 & 19.5 / 18.5 / 19.0 & 1.85 / 1.90 / 1.65 & 1.75 / 1.75 / 1.45 & 98.2 / 98.1 / 98.4 \\
+($1\times$--$20\times$ Cost, & Cost-UCB-ONS & $K=5/10/20$ & 21.19 / 22.75 / 24.63 & 20.0 / 19.7 / 20.2 & 1.65 / 1.75 / 1.35 & 1.15 / 1.70 / 1.55 & 98.4 / 98.3 / 98.7 \\
+Chernoff LB 8.68) & Bi-RSAP-Fixed & $K=5/10/20$ & 28.10 / 28.35 / 28.78 & 25.5 / 26.4 / 26.9 & 0.85 / 1.10 / 0.90 & 0.50 / 0.90 / 0.65 & 99.2 / 98.9 / 99.1 \\
+ & RSAP-Legacy-Fixed & $K=5/10/20$ & 59.83 / 32.57 / 29.78 & 40.8 / 31.0 / 27.4 & 0.70 / 1.20 / 1.00 & 0.30 / 0.55 / 0.55 & 99.3 / 98.8 / 99.0 \\
+ & Uniform-Fixed & $K=5/10/20$ & 87.10 / 80.16 / 77.06 & 93.0 / 84.4 / 70.0 & 0.00 / 0.00 / 0.00 & 0.00 / 0.00 / 0.00 & 100.0 / 100.0 / 100.0 \\
+ & Oracle-Chernoff-ONS & $K=5/10/20$ & 13.85 / 13.82 / 13.96 & 15.0 / 15.0 / 15.0 & 0.00 / 0.00 / 0.00 & 0.00 / 0.00 / 0.00 & 100.0 / 100.0 / 100.0 \\
+\midrule
+Markov Dependence & Bi-RSAP-ONS (Std, 0.141) & $\rho=0.1/0.2/0.4/0.6$ & 11.90 / 11.54 / 9.92 / 8.21 & 8.5 / 7.5 / 6.5 / 6.5 & 0.60 / 1.84 / 6.28 / 13.88 & 0.36 / 1.24 / 3.08 / 7.36 & 99.3 / 98.0 / 93.6 / 86.0 \\
+(5,000 Ep./Cell) & MarkovGuard (Std) & $\rho=0.10/0.20$ & 17.23 / 24.54 & 12.5 / 15.5 & 0.20 / 0.20 & 0.00 / 0.04 & 97.7 / 89.0 \\
+ & Bi-RSAP-ONS (HM, 0.345) & $\rho=0.1/0.3/0.4/0.6$ & 7.11 / 6.99 / 6.73 / 6.42 & 6.5 / 6.5 / 6.5 / 6.5 & 0.00 / 0.44 / 0.64 / 3.04 & 0.16 / 1.08 / 1.72 / 3.16 & 100.0 / 99.6 / 99.4 / 97.0 \\
+\midrule
+Contamination & Bi-RSAP-ONS (Nominal) & $\delta=-0.15/0/+0.20$ & 21.51 / 12.61 / 20.33 & 6.5 / 9.5 / 9.5 & 5.85 / 0.15 / 0.00 & 0.00 / 0.00 / 5.85 & 80.9 / 99.7 / 100.0 \\
+Sweep & Guard ($\eps=0.05$) & $\delta=-0.15/0/+0.20$ & 28.83 / 16.17 / 27.23 & 7.5 / 12.5 / 11.5 & 2.45 / 0.05 / 0.00 & 0.00 / 0.00 / 2.85 & 61.1 / 98.8 / 100.0 \\
+(4,000 Ep./Cell) & Guard ($\eps=0.10$) & $\delta=-0.15/0/+0.20$ & 35.68 / 21.77 / 34.55 & 8.5 / 14.5 / 15.5 & 0.80 / 0.00 / 0.00 & 0.00 / 0.00 / 0.90 & 36.8 / 95.9 / 100.0 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}
+
+As shown in Table~\ref{tab:stress} and Figure~\ref{fig:stress}(a), Bi-RSAP-ONS scales nearly flatly across a $4\times$ library expansion. Mean expenditure increases by only 5.5\% from $22.78$ ($K=5$) to $23.31$ ($K=10$) and $24.04$ ($K=20$), while false acceptance stays $\le 1.90\%$ and false rejection stays $\le 1.75\%$ across all $K$. By contrast, legacy RSAP suffers severe $K=5$ cost inversion ($59.83$ mean cost, $90.57$ unsafe) onto the $20\times$ probe $a_4$, and Uniform-Fixed spends $77.06$--$87.10$ units. At $K=20$, Bi-RSAP-ONS outperforms Uniform-Fixed by 68.8\%, Uniform-ONS ($42.05$) by 42.8\%, legacy RSAP ($29.78$) by 19.3\%, Bi-RSAP-Fixed ($28.78$) by 16.5\%, and overtakes Cost-UCB-ONS ($24.04$ versus $24.63$). Documenting the short-horizon cold-start boundary, Cost-UCB-ONS reaches slightly lower mean cost at $K=5$ ($21.19$ versus $22.78$) and $K=10$ ($22.75$ versus $23.31$). A wider linear exploration bonus samples $a_2$ earlier ($12.7\%$ versus $3.8\%$ pull share at $K=5$). Expanding to $K=20$, however, turns that uncalibrated exploration into wasted pulls across decoy probes, allowing Bi-RSAP-ONS to prevail.
+
+\begin{figure*}[ht!]
+\centering
+\includegraphics[width=\textwidth]{fig6.pdf}
+\caption{Adversarial stress evaluation across three operational dimensions: (a) Probe-library scaling ($K\in\{5,10,20\}$, $20\times$ cost spread, deceptive cheap probes) showing near-flat Bi-RSAP-ONS scaling ($22.78\to 24.04$) versus severe legacy RSAP inversion at $K=5$ ($59.83$); (b) Markovian autocorrelation phase transitions closely matching the theoretical boundaries $\rho_{\max,U}^{\mathrm{Std}}=0.141$ and $\rho_{\max,U}^{\mathrm{HM}}=0.345$ from Corollary~\ref{cor:markov_contam}, with MarkovGuard restoring $\mathrm{FP}=0.20\%$; (c) Null-boundary $\eps$-contamination sweep ($\delta\in[-0.15,+0.20]$) showing symmetric breach outside the nominal valid zone and full restoration ($\max(\mathrm{FP},\mathrm{FF})\le 0.90\%$) under shifted-null guardrails ($\eps=0.10$).}
+\label{fig:stress}
+\end{figure*}
+
+\subsection{Markovian Autocorrelation Phase Transitions and Markov Guardrails}
+Sweeping lag-1 autocorrelation $\rho \in \{0.0, 0.10, 0.20, 0.30, 0.40, 0.60\}$ across 5,000 paired episodes per cell contrasts the standard five-action regime (Corollary~\ref{cor:markov_contam} thresholds $\rho_{\max,U}=0.141$, $\rho_{\max,S}=0.118$) against a high-margin five-action regime ($p_S\in[0.02,0.07]$, $p_U\in[0.84,0.90]$; $\rho_{\max,U}=0.345$, $\rho_{\max,S}=0.194$). Measured rates in Table~\ref{tab:stress} and Figure~\ref{fig:stress}(b) confirm the predicted phase transition quantitatively. In the standard regime, Bi-RSAP-ONS false acceptance stays strictly valid up to $\rho=0.10$ (0.60\%), then rises smoothly past $\rho_{\max,U}=0.141$ to 1.84\% ($\rho=0.20$) and 3.00\% ($\rho=0.30$). Above that point, errors breach $\alpha=5\%$ at $\rho=0.40$ (6.28\%) and $\rho=0.60$ (13.88\%, with false rejection reaching 7.36\%). In the high-margin regime, validity holds across the entire $\rho \le 0.30$ band (0.00\%--0.44\% FP) and remains below $\alpha$ even at $\rho=0.60$ (3.04\% FP). Activating the Corollary~\ref{cor:markov_contam} Markov-shifted guardrail at $\rho=0.10$ and $\rho=0.20$ in the standard regime cuts false acceptance immediately to 0.20\% and false rejection to $\le 0.04\%$. That protection carries a transparent cost trade-off of $17.23$ and $24.54$ units, still far below nominal Uniform-Fixed at $39.49$ units.
+
+\subsection{Null-Boundary Contamination Sweep and Shifted-Null Robustness}
+To map exact robustness limits against adversarial evasion or calibration drift, an additive shift sweep $\delta \in [-0.15, +0.20]$ (12 shift levels, 4,000 episodes per configuration) compares nominal Bi-RSAP-ONS against Corollary~\ref{cor:markov_contam} shifted-null guardrails with $\eps \in \{0.05, 0.10\}$. As seen in Table~\ref{tab:stress} and Figure~\ref{fig:stress}(c), inside the nominal valid interval $\delta \in [-0.08, +0.10]$ (where $\min_a p_{a,U}+\delta \ge 0.56 > \tau_U$ and $\max_a p_{a,S}+\delta \le 0.25 = \tau_S$), nominal Bi-RSAP-ONS holds false acceptance $\le 1.55\%$ and false rejection $\le 0.20\%$. Beyond the valid boundary, symmetric breaches occur at $\delta = -0.15$ ($\mathrm{FP} = 5.85\%$) and $\delta = +0.20$ ($\mathrm{FF} = 5.85\%$). Deploying the $\eps = 0.05$ guardrail reduces extreme-shift errors below 3\% ($\mathrm{FP} = 2.45\%$ at $\delta=-0.15$; $\mathrm{FF} = 2.85\%$ at $\delta=+0.20$) at a modest $+28.2\%$ nominal cost overhead ($16.17$ versus $12.61$ units at $\delta=0$). Deploying the $\eps = 0.10$ guardrail establishes exact mathematical null validity across all twelve tested shifts. Errors stay bounded at $\max(\mathrm{FP}, \mathrm{FF}) \le 0.90\%$ everywhere at a nominal mean cost of $21.77$ units, still 44.3\% cheaper than nominal Uniform-Fixed ($39.05$ units).
+
+\section{Discussion, Operational Boundaries, and Conclusion}\label{sec:discussion}
+\subsection{Synthesis of Supported Mechanisms and Operational Boundaries}
+Separating the acquisition scheduler from an anytime-valid ONS betting certificate yields large, mathematically grounded efficiency gains only when four operational conditions are explicitly respected. First, replacing signed one-sided heuristics with nonnegative bidirectional capped Chernoff--KL ratios eliminates the cost-inversion paradox in adverse regimes. Meanwhile, exact-curvature normalized ONS betting overcomes the $2.27\times$ fixed-stake ceiling with zero-gap $O(\log T)$ wealth regret. Together, these mechanisms bring empirical expenditure within $1.65\times$ of the unconstrained Chernoff--KL cost lower bound on controlled streams and cut mean CPU-normalized cost by 76.9\%--95.6\% on qualified real security telemetry.
+
+Second, four honest boundaries govern real-world deployment and define clear scope limits for the claims established here. (1) Unscreened probe pools pose a severe Cheap Blind-Probe Trap because adaptive cost-minimizers concentrate on the cheapest probe. Any low-cost rule whose zero-day recall falls below $\tau_U$ breaks anytime error control unless screened upstream by a leakage-free Probe Admission Gate. (2) On mixed chronological streams combining benign and attack events within one window, observable alert rates drop via Equation~\eqref{eq:obs_atten}. Thresholds $(\tau_S, \tau_U)$ must therefore be specified in observable alert-rate units rather than raw latent attack prevalence. (3) Short-horizon cold starts with few probes ($K=5$ deceptive scaling and 50-flow qualified NSL-KDD episodes) expose an exploration trade-off. A symmetric linear Cost-UCB-ONS comparator can achieve marginally lower mean cost ($21.19$ versus $22.78$; $9.00$ versus $9.55$) through slightly different early exploration dynamics. Even there, Bi-RSAP-ONS achieves half the false-acceptance count on NSL-KDD. Bi-RSAP-ONS also clearly outperforms Cost-UCB-ONS across the ten-seed controlled benchmark ($p=0.00195$), Loghub ($15.86$ versus $18.67$), and larger libraries ($K=20$: $24.04$ versus $24.63$). (4) Under strong positive burst autocorrelation exceeding the Corollary~\ref{cor:markov_contam} phase boundary $\rho_{\max,s}$ (as observed on the Linux host at $\rho_1=+0.6332$), marginal null satisfaction does not imply conditional-mean null satisfaction. Operators monitoring bursty logs must therefore enforce high-margin probes, aggregate events into decorrelated blocks, or activate Markov-shifted guardrails.
+
+Finally, all evaluations conducted in this study concern single-claim binary-loss telemetry streams under static per-probe CPU costs. Multi-control simultaneous family-wise error control across correlated enterprise hosts and dynamic queue-dependent latency remain important directions for future investigation.
+
+\subsection{Conclusion}\label{sec:conclusion}
+Bi-RSAP-ONS resolves three structural limitations of prior risk-sensitive sequential security assurance. The policy unifies a log-wealth bidirectional regime switch, nonnegative capped Chernoff--KL cost-normalized probe selection over budget-feasible sets, exact-curvature normalized ONS adaptive betting, and upstream train-calibrated probe admission gating. Formal analysis proves non-bankruptcy, anytime false-acceptance and false-rejection control under predictable adaptive selection, zero-gap $O(\log T)$ logarithmic wealth regret, heterogeneous-cost Chernoff--KL cost lower bounds, elimination of the cost-inversion paradox, and exact Markovian and contamination boundary guardrails. Evidence combines exhaustive $2^{10}$ sequence audits, ten-seed controlled benchmarks across twelve distinct baselines, real security telemetry validation on NSL-KDD and seven-host Loghub streams, and scalability and robustness stress studies. Across these evaluations, Bi-RSAP-ONS cuts mean cost by 60.0\%--95.6\% over legacy RSAP while maintaining strict anytime error control inside verified operating regimes and transparently mapping every failure boundary.
+
+\section*{Declarations}
+Authors' contributions: Nguyen Minh Tuan led conceptualization, methodology, and supervision; Bui Phi Hung implemented software, formal audits, telemetry experiments, and figures; Nguyen Quang Sang contributed formal proofs, validation, and writing; Nguyen Van Mui contributed investigation and review; Phayung Meesad contributed supervision and methodology review. Data and code availability: source code, verification scripts, outputs, vector figures, and SHA-256 manifests are available at \url{https://github.com/Thien-y1502/assurancelab-rsap-artifact}. Competing interests: none. Funding: no external funding was received.
+
+\begin{thebibliography}{99}
+
+\bibitem{ramdas2023} A. Ramdas, P. Gr\"{u}nwald, V. Vovk, and G. Shafer, ``Game-Theoretic Statistics and Safe Anytime-Valid Inference,'' \emph{Statistical Science}, vol. 38, no. 4, pp. 576--601, Nov. 2023, doi: 10.1214/23-sts894.
+
+\bibitem{grunwald2024} P. Gr\"{u}nwald, R. de Heide, and W. Koolen, ``Safe testing,'' \emph{Journal of the Royal Statistical Society Series B: Statistical Methodology}, vol. 86, no. 5, pp. 1091--1128, Nov. 2024, doi: 10.1093/jrsssb/qkae011.
+
+\bibitem{howard2021} S. R. Howard, A. Ramdas, J. McAuliffe, and J. Sekhon, ``Time-uniform, nonparametric, nonasymptotic confidence sequences,'' \emph{The Annals of Statistics}, vol. 49, no. 2, pp. 1055--1080, Apr. 2021, doi: 10.1214/20-aos1991.
+
+\bibitem{waudby2024} I. Waudby-Smith and A. Ramdas, ``Estimating means of bounded random variables by betting,'' \emph{Journal of the Royal Statistical Society Series B: Statistical Methodology}, vol. 86, no. 1, pp. 1--27, Feb. 2024, doi: 10.1093/jrsssb/qkad009.
+
+\bibitem{fischer2025} L. Fischer and A. Ramdas, ``Sequential Monte Carlo testing by betting,'' \emph{Journal of the Royal Statistical Society Series B: Statistical Methodology}, vol. 87, no. 4, pp. 1200--1220, Sep. 2025, doi: 10.1093/jrsssb/qkaf014.
+
+\bibitem{koning2026} N. W. Koning and S. van Meer, ``Anytime validity is free: inducing sequential tests,'' \emph{Journal of the Royal Statistical Society Series B: Statistical Methodology}, vol. 88, no. 4, pp. 1366--1384, Sep. 2026, doi: 10.1093/jrsssb/qkag050.
+
+\bibitem{taga2026} E. O. Taga, S. Oymak, and S. Shekhar, ``Learning to Bet for Horizon-Aware Anytime-Valid Testing,'' in \emph{Proc. 43rd Int. Conf. Machine Learning (ICML)}, ser. PMLR, vol. 306, 2026, pp. 117939--117967. [Online]. Available: https://proceedings.mlr.press/v306/taga26a.html.
+
+\bibitem{briliyant2026} O. Briliyant, A. Javed, and Y. Cherdantseva, ``Systematization of human-centered continuous audit for IoT security compliance,'' \emph{Journal of Cybersecurity}, vol. 12, no. 1, Art. no. tyag021, Jan. 2026, doi: 10.1093/cybsec/tyag021.
+
+\bibitem{taylor2026} S. Taylor et al., ``Toward Cybersecurity Testing and Monitoring of IoT Ecosystems,'' \emph{SN Computer Science}, vol. 7, no. 5, Art. no. 468, May 2026, doi: 10.1007/s42979-026-05048-8.
+
+\bibitem{becerril2026} H. R. Becerril Villamil, V. Rodriguez Perez, D. Sanin-Villa, J. A. Caballero-Mora, and J. C. Tejada, ``Adaptive Process Mining and Selective Monitoring for Algorithmic Auditing: A Survey of Representations, Learning Policies, Decision Strategies, and Open Problems,'' \emph{Machine Learning and Knowledge Extraction}, vol. 8, no. 8, p. 234, Aug. 2026, doi: 10.3390/make8080234.
+
+\bibitem{wald1945} A. Wald, ``Sequential Tests of Statistical Hypotheses,'' \emph{The Annals of Mathematical Statistics}, vol. 16, no. 2, pp. 117--186, Jun. 1945, doi: 10.1214/aoms/1177731118.
+
+\bibitem{shafer2011} G. Shafer, A. Shen, N. Vereshchagin, and V. Vovk, ``Test Martingales, Bayes Factors and p-Values,'' \emph{Statistical Science}, vol. 26, no. 1, pp. 84--101, Feb. 2011, doi: 10.1214/10-sts347.
+
+\bibitem{shafer2021} G. Shafer, ``Testing by Betting: A Strategy for Statistical and Scientific Communication,'' \emph{Journal of the Royal Statistical Society Series A: Statistics in Society}, vol. 184, no. 2, pp. 407--431, Apr. 2021, doi: 10.1111/rssa.12647.
+
+\bibitem{vovk2021} V. Vovk and R. Wang, ``E-values: Calibration, combination and applications,'' \emph{The Annals of Statistics}, vol. 49, no. 3, pp. 1736--1754, Jun. 2021, doi: 10.1214/20-aos2020.
+
+\bibitem{wasserman2020} L. Wasserman, A. Ramdas, and S. Balakrishnan, ``Universal inference,'' \emph{Proceedings of the National Academy of Sciences}, vol. 117, no. 29, pp. 16880--16890, Jul. 2020, doi: 10.1073/pnas.1922664117.
+
+\bibitem{chugg2026} B. Chugg, A. Ramdas, and P. Gr\"{u}nwald, ``E-values as statistical evidence: a comparison to Bayes factors, likelihoods, and p-values,'' \emph{Synthese}, vol. 208, no. 3, Art. no. 130, Aug. 2026, doi: 10.1007/s11229-026-05779-4.
+
+\bibitem{tavyrikov2026} Y. Tavyrikov, J. J. Goeman, and R. de Heide, ``Carefree multiple testing with e-processes,'' \emph{Electronic Journal of Statistics}, vol. 20, no. 2, pp. 3178--3189, Jan. 2026, doi: 10.1214/26-ejs2546.
+
+\bibitem{yao2026} Z. Yao, W. Sun, and B. Gang, ``Safe, Always-Valid Alpha-Investing Rules For Doubly Sequential Online Inference,'' \emph{Journal of the American Statistical Association}, pp. 1--13, Aug. 2026, doi: 10.1080/01621459.2026.2700401.
+
+\bibitem{wang2025bh} H. Wang, S. Dandapanthula, and A. Ramdas, ``Anytime-valid FDR control with the stopped e-BH procedure,'' \emph{Statistics \& Probability Letters}, vol. 226, Art. no. 110512, Nov. 2025, doi: 10.1016/j.spl.2025.110512.
+
+\bibitem{lindon2026} M. Lindon, D. W. Ham, M. Tingley, and I. Bojinov, ``Anytime-Valid Inference in Linear Models with Applications to Regression-Adjusted Causal Inference,'' \emph{Journal of the American Statistical Association}, pp. 1--12, Aug. 2026, doi: 10.1080/01621459.2026.2692052.
+
+\bibitem{clerico2026} E. Clerico, H. E. Flynn, and P. Rebeschini, ``Uniform mean estimation for monotonic processes,'' \emph{Statistics \& Probability Letters}, vol. 228, Art. no. 110558, Feb. 2026, doi: 10.1016/j.spl.2025.110558.
+
+\bibitem{hazan2007} E. Hazan, A. Agarwal, and S. Kale, ``Logarithmic regret algorithms for online convex optimization,'' \emph{Machine Learning}, vol. 69, no. 2--3, pp. 169--192, Dec. 2007, doi: 10.1007/s10994-007-5016-8.
+
+\bibitem{cutkosky2018} A. Cutkosky and F. Orabona, ``Black-Box Reductions for Parameter-free Online Learning in Banach Spaces,'' in \emph{Proc. 31st Conf. Learning Theory (COLT)}, ser. PMLR, vol. 75, 2018, pp. 1493--1529. [Online]. Available: https://proceedings.mlr.press/v75/cutkosky18a.html.
+
+\bibitem{chernoff1959} H. Chernoff, ``Sequential Design of Experiments,'' \emph{The Annals of Mathematical Statistics}, vol. 30, no. 3, pp. 755--770, Sep. 1959, doi: 10.1214/aoms/1177706205.
+
+\bibitem{naghshvar2013} M. Naghshvar and T. Javidi, ``Active sequential hypothesis testing,'' \emph{The Annals of Statistics}, vol. 41, no. 6, pp. 2703--2738, Dec. 2013, doi: 10.1214/13-aos1144.
+
+\bibitem{kaufmann2016} E. Kaufmann, O. Capp\'{e}, and A. Garivier, ``On the Complexity of Best-Arm Identification in Multi-Armed Bandit Models,'' \emph{Journal of Machine Learning Research}, vol. 17, no. 1, pp. 1--42, Jan. 2016. [Online]. Available: http://jmlr.org/papers/v17/kaufmann16a.html.
+
+\bibitem{adusumilli2026} K. Adusumilli, ``Optimal Tests Following Sequential Experiments,'' \emph{Journal of Political Economy}, vol. 134, no. 9, pp. 2778--2823, Sep. 2026, doi: 10.1086/742418.
+
+\bibitem{bibaut2025} A. Bibaut and N. Kallus, ``Demystifying Inference After Adaptive Experiments,'' \emph{Annual Review of Statistics and Its Application}, vol. 12, no. 1, pp. 407--423, Mar. 2025, doi: 10.1146/annurev-statistics-040522-015431.
+
+\bibitem{dwivedi2025} R. Dwivedi, K. Tian, S. Tomkins, P. Klasnja, S. Murphy, and D. Shah, ``Counterfactual inference in sequential experiments,'' \emph{The Annals of Statistics}, vol. 53, no. 6, pp. 2380--2408, Dec. 2025, doi: 10.1214/25-aos2519.
+
+\bibitem{genga2025} L. Genga and K. Winter, ``Artificial intelligence in conformance checking: state of the art and research agenda,'' \emph{Process Science}, vol. 2, no. 1, Art. no. 9, May 2025, doi: 10.1007/s44311-025-00015-7.
+
+\bibitem{grohs2026} M. Grohs, F. Klessascheck, A. J\"{a}nicke-Helling, L. Pufahl, and J.-R. Rehse, ``Can conformance checking monitor process compliance? A taxonomy of regulations for business processes,'' \emph{Process Science}, vol. 3, no. 1, Art. no. 11, May 2026, doi: 10.1007/s44311-026-00044-w.
+
+\bibitem{wang2026auditing} X. Wang, Z. Luo, and C. Mu, ``A Novel Full-Chain Loop Tracking Auditing Framework for Obtaining Audit Evidence With Reasonable Assurance,'' \emph{CAAI Transactions on Intelligence Technology}, vol. 11, no. 4, pp. 1194--1214, Aug. 2026, doi: 10.1049/cit2.70154.
+
+\bibitem{luo2025} X. Luo, ``Research on Adaptive Audit Sampling Framework Based on Double Deep Q-Networks,'' in \emph{Image Processing, Electronics and Computers (Advances in Transdisciplinary Engineering)}, IOS Press, 2025, doi: 10.3233/atde250934.
+
+\bibitem{gao2026} T. Gao and Y. Liu, ``Bayesian optimal experimental design of risk-based inspection policy through deep reinforcement learning,'' \emph{Ocean Engineering}, vol. 365, Art. no. 127263, Sep. 2026, doi: 10.1016/j.oceaneng.2026.127263.
+
+\bibitem{tavallaee2009} M. Tavallaee, E. Bagheri, W. Lu, and A. A. Ghorbani, ``A detailed analysis of the KDD CUP 99 data set,'' in \emph{Proc. 2009 IEEE Symp. Computational Intelligence for Security and Defense Applications (CISDA)}, Ottawa, ON, Canada, Jul. 2009, pp. 1--6, doi: 10.1109/CISDA.2009.5356528.
+
+\bibitem{zhu2023} J. Zhu, S. He, P. He, J. Liu, and M. R. Lyu, ``Loghub: A Large Collection of System Log Datasets for AI-driven Log Analytics,'' in \emph{Proc. 2023 IEEE 34th Int. Symp. Software Reliability Engineering (ISSRE)}, Florence, Italy, Oct. 2023, pp. 355--366, doi: 10.1109/ISSRE59848.2023.00071.
+
+\bibitem{tuan2026slot} Nguyen Minh Tuan, P. Meesad, B. P. Hung, and M. Maliyaem, ``SLOT-GUARD-LRU: A Smoothing-Aware Page Replacement Policy for Heterogeneous Slot-Based Caches,'' in \emph{Proc. 22nd Int. Conf. Computing and Information Technology (IC2IT2026)}, ser. Lecture Notes in Networks and Systems, S. Sodsee, P. Meesad, W. Jitsakul, and S. Tangwannawit, Eds. Cham, Switzerland: Springer Nature Switzerland, 2026, pp. 88--98, doi: 10.1007/978-3-032-28048-0\_9.
+
+\bibitem{fedpuc2026} Nguyen Minh Tuan and B. P. Hung, ``FedPUC: Support-Adaptive Perturbed Summary Communication for Model-Heterogeneous Federated Learning,'' in \emph{Proc. 2026 10th Int. Conf. I-SMAC (IoT in Social, Mobile, Analytics and Cloud)}, Kirtipur, Nepal, Sep. 2026, pp. 798--803, doi: 10.1109/i-smac70384.2026.11747489.
+
+\bibitem{retarded2026} Nguyen Minh Tuan and B. P. Hung, ``Failure boundaries of a rigid wave prior in operator learning: a controlled study of retarded--dispersion attention,'' \emph{Machine Learning for Computational Science and Engineering}, vol. 2, no. 2, Art. no. 65, Dec. 2026, doi: 10.1007/s44379-026-00111-w.
+
+\bibitem{wilson1927} E. B. Wilson, ``Probable Inference, the Law of Succession, and Statistical Inference,'' \emph{Journal of the American Statistical Association}, vol. 22, no. 158, pp. 209--212, Jun. 1927, doi: 10.1080/01621459.1927.10502953.
+
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,56 @@
+{
+  "paper": "23_Bi_RSAP_ONS_IEEE_TDSC",
+  "status": "PASS",
+  "runtime_seconds": 0.59,
+  "live_engine_verification": {
+    "chernoff_kl_lb_mean": 7.5312179693956445,
+    "live_policies": {
+      "Bi-RSAP-ONS": {
+        "mean_cost": 12.636666666666667,
+        "median_cost": 10.5,
+        "false_pass_pct": 0.0,
+        "unsafe_a4_share_pct": 0.0
+      },
+      "RSAP-Legacy-Fixed": {
+        "mean_cost": 26.955,
+        "median_cost": 27.25,
+        "false_pass_pct": 0.0,
+        "unsafe_a4_share_pct": 15.995307000391083
+      },
+      "Uniform-Fixed": {
+        "mean_cost": 35.68,
+        "median_cost": 37.0,
+        "false_pass_pct": 0.0,
+        "unsafe_a4_share_pct": 16.666666666666668
+      }
+    }
+  },
+  "archived_suite1_verified": {
+    "birsap_mean_cost": 12.4299,
+    "legacy_mean_cost": 31.1048,
+    "uniform_mean_cost": 39.0814,
+    "cut_vs_legacy_pct": 60.04,
+    "cut_vs_uniform_pct": 68.19,
+    "wilcoxon_p_10seeds": 0.001953125,
+    "birsap_unsafe_a4_share_pct": 0.0,
+    "legacy_unsafe_a4_share_pct": 23.4504
+  },
+  "archived_suite2_verified": {
+    "nslkdd_unscreened_fp_pct": 12.0312,
+    "nslkdd_qualified_fp_pct": 0.0781,
+    "nslkdd_cost_cut_vs_legacy_pct": 76.86,
+    "nslkdd_qualified_birsap_cost": 9.5547,
+    "nslkdd_qualified_legacy_cost": 41.2859,
+    "loghub_unscreened_fp_pct": 100.0,
+    "loghub_qualified_fp_pct": 3.8462,
+    "loghub_cost_cut_vs_legacy_pct": 95.63,
+    "loghub_qualified_birsap_cost": 15.858,
+    "loghub_qualified_legacy_cost": 362.7306,
+    "sklearn_admission_gate_roc_auc": 0.9949
+  },
+  "generated_files": [
+    "birsap_martingale_and_allocation.png",
+    "birsap_nslkdd_loghub_telemetry.png",
+    "cpu_repro_summary.json"
+  ]
+}

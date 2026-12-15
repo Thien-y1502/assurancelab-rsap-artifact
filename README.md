@@ -21,6 +21,17 @@ Companion research artifact for:
 
 ---
 
+## Quick CPU Start (scikit-learn / NumPy / SciPy — No PyTorch Required)
+
+To run a 1-command offline CPU verification exercising the live `Bi-RSAP-ONS` dual e-process engine (`bi_rsap_tdsc/code/bi_rsap_core.py`), auditing all archived Suite 1 and Suite 2 (NSL-KDD / Loghub) results, and saving martingale wealth & allocation plots (zero PyTorch, zero internet download required):
+
+```bash
+pip install -r requirements_cpu.txt
+py -3.12 run_sklearn_repro.py
+```
+
+Verified metrics and summary plots are saved into `outputs_cpu/` in under 5 seconds.
+
 ## Quick Reproduction (`bi_rsap_tdsc/`)
 
 ```bash
