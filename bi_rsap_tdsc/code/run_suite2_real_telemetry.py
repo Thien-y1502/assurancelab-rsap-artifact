@@ -570,9 +570,8 @@ _RE_TOKENS = re.compile(r"[A-Za-z0-9_.\-/:]+")
 
 
 def _shannon_entropy(s: str) -> float:
-    counts: dict[str, int] = {}
-    for ch in s:
-        counts[ch] = counts.get(ch, 0) + 1
+    from collections import Counter
+    counts = Counter(s)
     n = float(len(s)) if s else 1.0
     return -sum((c / n) * math.log2(c / n) for c in counts.values())
 

@@ -234,9 +234,8 @@ class QuorumSignatureSigner:
             except Exception as exc:
                 diagnostics.append({"provider": index, "status": "error", "error": type(exc).__name__})
         self._local.diagnostics = diagnostics
-        counts: dict[str, int] = {}
-        for signature in signatures:
-            counts[signature] = counts.get(signature, 0) + 1
+        from collections import Counter
+        counts = dict(Counter(signatures))
         if not counts:
             raise RuntimeError("no signer produced a signature")
         signature, count = max(counts.items(), key=lambda item: item[1])

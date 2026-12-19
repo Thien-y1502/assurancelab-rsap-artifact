@@ -3,10 +3,7 @@
 From the repository root:
 
 ```powershell
-python handoff\q1_execution_2026-11-03\RSAP\run_rsap.py
-python handoff\q1_execution_2026-11-03\RSAP\run_rsap_v2.py
+py -3.12 run_sklearn_repro.py
 ```
 
-The command writes `raw_episodes.jsonl` and `results.json`. The runner imports
-the local `AnytimeCertificate`, records the Docker probe, and retains the full
-selection trace for every episode.
+The command executes the deterministic CPU reproduction suite and writes structured JSON outputs under `outputs_cpu/`.

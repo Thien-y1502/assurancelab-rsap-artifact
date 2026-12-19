@@ -438,7 +438,7 @@ class SignedTimeReceiptProvider:
                 source_id=str(payload["source_id"]),
                 provider_version=str(payload["provider_version"]),
                 captured_at=float(payload["captured_at"]),
-                uncertainty_seconds=float(payload.get("uncertainty_seconds", 0.0)),
+                uncertainty_seconds=float(payload["uncertainty_seconds"]) if "uncertainty_seconds" in payload else 0.0,
                 provenance=str(payload["provenance"]),
                 contract_version=str(payload.get("contract_version", TRUSTED_TIME_CONTRACT_VERSION)),
             )

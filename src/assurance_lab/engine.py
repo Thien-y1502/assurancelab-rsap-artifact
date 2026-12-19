@@ -168,9 +168,9 @@ class AssuranceEngine:
             return DecisionState.UNKNOWN, "future_clock_skew", tuple(i.evidence_id for i in matches)
         if require_integrity and any(not AssuranceEngine._integrity_ok(item) for item in matches):
             return DecisionState.UNKNOWN, "integrity_unverified", tuple(i.evidence_id for i in matches)
-        if require_signature and any(not bool(item.metadata.get("_signature_verified", False)) for item in matches):
+        if require_signature and any(not ("_signature_verified" in item.metadata and bool(item.metadata["_signature_verified"])) for item in matches):
             return DecisionState.UNKNOWN, "signature_unverified", tuple(i.evidence_id for i in matches)
-        if require_replay and any(not bool(item.metadata.get("_replay_verified", False)) for item in matches):
+        if require_replay and any(not ("_replay_verified" in item.metadata and bool(item.metadata["_replay_verified"])) for item in matches):
             return DecisionState.UNKNOWN, "replay_unverified", tuple(i.evidence_id for i in matches)
         if require_independence and any(not item.independent for item in matches):
             return DecisionState.UNKNOWN, "independence_unverified", tuple(i.evidence_id for i in matches)
@@ -196,9 +196,9 @@ class AssuranceEngine:
             return DecisionState.UNKNOWN, "future_clock_skew", tuple(i.evidence_id for i in matches)
         if require_integrity and any(not AssuranceEngine._integrity_ok(item) for item in matches):
             return DecisionState.UNKNOWN, "integrity_unverified", tuple(i.evidence_id for i in matches)
-        if require_signature and any(not bool(item.metadata.get("_signature_verified", False)) for item in matches):
+        if require_signature and any(not ("_signature_verified" in item.metadata and bool(item.metadata["_signature_verified"])) for item in matches):
             return DecisionState.UNKNOWN, "signature_unverified", tuple(i.evidence_id for i in matches)
-        if require_replay and any(not bool(item.metadata.get("_replay_verified", False)) for item in matches):
+        if require_replay and any(not ("_replay_verified" in item.metadata and bool(item.metadata["_replay_verified"])) for item in matches):
             return DecisionState.UNKNOWN, "replay_unverified", tuple(i.evidence_id for i in matches)
         if require_independence and any(not item.independent for item in matches):
             return DecisionState.UNKNOWN, "independence_unverified", tuple(i.evidence_id for i in matches)
@@ -229,7 +229,7 @@ class AssuranceEngine:
 
     @staticmethod
     def _integrity_ok(item: Evidence) -> bool:
-        if not bool(item.metadata.get("_integrity_verified", False)):
+        if not ("_integrity_verified" in item.metadata and bool(item.metadata["_integrity_verified"])):
             return False
         return item.integrity_hash == evidence_hash(item)
 
