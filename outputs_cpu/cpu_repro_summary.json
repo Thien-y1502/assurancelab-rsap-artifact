@@ -1,7 +1,7 @@
 {
   "paper": "23_Bi_RSAP_ONS_IEEE_TDSC",
   "status": "PASS",
-  "runtime_seconds": 0.59,
+  "runtime_seconds": 1.951,
   "live_engine_verification": {
     "chernoff_kl_lb_mean": 7.5312179693956445,
     "live_policies": {

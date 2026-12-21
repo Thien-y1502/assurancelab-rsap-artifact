@@ -147,7 +147,7 @@ def _max_axes_top_fig_frac(fig) -> float:
                     tb = t_obj.get_window_extent(renderer)
                     max_y1 = max(max_y1, float(tb.y1) / fig_h)
                 except (AttributeError, RuntimeError, ValueError):
-                continue
+                    continue
     sup = getattr(fig, "_suptitle", None)
     if sup is not None and sup.get_text():
         try:
